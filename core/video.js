@@ -9,8 +9,10 @@
    ========================================================================== */
 const hasVideos = () => typeof VIDEOS !== "undefined" && Object.keys(VIDEOS).length > 0;
 const vidOn = () => hasVideos() && !S.vidOff;
+/* Folge: 'A+B+C' spielt die eingebetteten Videos A, B, C nacheinander in Schleife (z. B. Fingeralphabet aus Buchstabenclips) */
+const vidHas = name => hasVideos() && !!name && String(name).split("+").every(k => !!VIDEOS[k]);
 function signVid(name, fallback) {
-  if (!vidOn() || !VIDEOS[name]) return fallback || "";
+  if (!vidOn() || !vidHas(name)) return fallback || "";
   return '<button type="button" class="pvid" data-vid="' + name + '" aria-label="Gebärdenvideo groß zeigen"></button>';
 }
 const VI = {
@@ -33,9 +35,19 @@ function vidMake(k) {
   const v = document.createElement("video");
   v.muted = true; v.defaultMuted = true; v.loop = true; v.autoplay = true; v.playsInline = true;
   v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.preload = "auto"; v.setAttribute("aria-label", "Gebärdenvideo");
-  v.src = vidUrl(k);
-  v.onerror = () => { if (v.src !== VIDEOS[k]) { v.src = VIDEOS[k]; v.play().catch(() => { }); } };
+  const teile = String(k).split("+");
+  let i = 0, kk = teile[0];
+  v.src = vidUrl(kk);
+  v.onerror = () => { if (v.src !== VIDEOS[kk]) { v.src = VIDEOS[kk]; v.play().catch(() => { }); } };
   v.addEventListener("loadedmetadata", () => { v.playbackRate = VF.slow ? .5 : 1; });
+  if (teile.length > 1) {   /* Folge: nach jedem Teil der nächste, am Ende kurze Pause, dann von vorn */
+    v.loop = false;
+    v.addEventListener("ended", () => {
+      i = (i + 1) % teile.length; kk = teile[i];
+      const weiter = () => { v.src = vidUrl(kk); if (!VF.paused) v.play().catch(() => { }); };
+      if (i === 0) setTimeout(weiter, 700); else weiter();
+    });
+  }
   return v;
 }
 function vidPlay(v) { v.playbackRate = VF.slow ? .5 : 1; if (!VF.paused) v.play().catch(() => { }); }

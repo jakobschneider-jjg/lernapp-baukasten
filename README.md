@@ -41,6 +41,9 @@ core/        gemeinsamer Code (nicht pro App ändern)
 apps/
   beispiel-formen/content.js   Beispiel-App „Formen-Profi“ = Vorlage
   rhythmus/content.js, app.css Rhythmus-Trainer (Tiernotation → Trommelraster, Mitspielen, „Das kann ich“-Karte)
+  lesewerkstatt/               Leselern-App „Lesewerkstatt“ (Gebärde ↔ Bild ↔ Wort ↔ Fingeralphabet, Kreidestil, gestufter Fehlerablauf,
+                               Lernstand je Wort). Wörter in woerter.csv (Einzahl, Pakete = Stufen), Zeichnungen in src/bilder.js,
+                               dann zusammensetzen.py → content.js; Videos: videos_vorbereiten.py --liste woerter.csv --nur-neue
 tools/build.py                 baut dist/<app>.html
 tests/                         Klicktests (Playwright), LearningView-Nachbau
 run_all.sh                     baut die Beispiel-App und führt alle Tests aus
@@ -66,6 +69,10 @@ python3 tests/test_learningview.py dist/meine-app.html                  # 4. pr�
 * `--videos` – **lokaler** Ordner mit Gebärdenvideos `NAME.mp4/.mov`. Eingebettet werden nur Namen, die im Inhalt als
   `signVid('NAME', …)` vorkommen; build.py verkleinert sie mit ffmpeg auf 640 × 360 ohne Ton (ca. 30–60 KB pro Sekunde).
   Fehlt ein Video, erscheint der Ersatz.
+* `--video-size` – Größe der eingebetteten Videos (Standard `640x360`; `360x270` für 4:3-Aufnahmen wie gebaerdenlernen.de).
+  Videonamen werden auch aus Feldern `vid: "NAME"` / `vidFa: "NAME"` gelesen (für `signVid(T.vid)` mit Namen aus einer Tabelle).
+  Folgen: `signVid('A+B+C')` spielt die eingebetteten Videos A, B, C nacheinander in Schleife (`vidHas(name)` prüft, ob alle da sind) –
+  z. B. ein Wort im Fingeralphabet aus 32 Buchstabenclips statt eines eigenen Videos je Wort (Lesewerkstatt: rund 0,05 statt 0,22 MB pro Wort).
 * `--no-signs` – Gebärdenfelder ganz weglassen (keine Platzhalter). Für eine **Fassung zum Weitergeben**, die keine
   lizenzierten Bilder enthalten darf.
 * Ergebnis: `dist/<id>.html` (Ordner `dist/` wird nicht eingecheckt).
@@ -115,6 +122,11 @@ Haken für Apps mit eigenem Aufbau (alle optional, Beispiel: `apps/weihnachten-i
 * `route(id)` / `onScreen(id)` – Bildschirmwechsel umleiten (z. B. `"map"` auf einen eigenen Bildschirm) und eigene Bildschirme zeichnen.
 * `score(S)` – eigener Kachel-Wert (0–1); `reached(S)` – eigener Text in der Spalte „Stand“ der Klassenübersicht.
 * `teacher: { html(), wire(root), render(root) }` – eigene Schalter im Lehrkraft-Bereich; `unlockAllLabel`, `keepOnReset: ["level"]`.
+* `errorFlow: "stufen"` – **gestufter Fehlerablauf (Erprobung, Nov. 2026)**: 1. Fehler → Zeitbalken (Wartezeit `errorWait`,
+  Standard 5 s, im Lehrkraft-Bereich 3/5/8 s), dann neuer Versuch; 2. Fehler → Hilfe ist Pflicht; 3. Fehler → Lösung, kommt am Ende
+  nochmal. Stern nur im 1./2. Versuch ohne Hilfe, nichts wird ausgegraut. Bei zwei Antworten und in der Schiene gilt der Standard.
+  `waitText` = Text beim Zeitbalken. Ohne `errorFlow` bleibt alles wie bisher.
+* `onTaskResult(task, res, tries)` – nach jeder Aufgabe (`res`: "s" Stern, "h" mit Hilfe, "d" Lösung, "r" Wiederholung), z. B. für den Lernstand je Wort.
 * `classExtra(box, rows)` – eigener Bereich über der Tabelle der Klassenübersicht (z. B. Klassenhimmel). `rows` kommt von LearningView: Namen nur per `textContent` einsetzen, nichts davon speichern.
 
 ### Aufgabe
@@ -198,7 +210,9 @@ aus dem Elternfenster an und schreibt Namen aus LearningView nur als Text (nie a
 * `tests/test_video.py <html> <code>` – Gebärdenvideo: läuft stumm in der Frage, großes Fenster (verschieben, Größe, Pause,
   Langsam), bleibt bei der nächsten Aufgabe, schließt beim Verlassen, Schalter aus → Ersatz, Löschen behält den Schalter.
   run_all.sh erzeugt dafür ein Testbild-Video mit ffmpeg.
-* `tests/test_learningview.py <html>` – für jede App nutzbar (wählt selbst Auswahl-Missionen der ersten Stufe):
+* `tests/test_lesewerkstatt.py <html> <code> [bildordner]` – Lesewerkstatt: gestufter Fehlerablauf (Wartezeit, Pflicht-Hilfe,
+  Lösung, Sterne), Wartezeit-Schalter, alle Missionen, Lexikon, Tafel, Videos an/aus.
+* `tests/test_learningview.py <html>` – für jede App nutzbar (auch ohne Schiene) (wählt selbst Auswahl-Missionen der ersten Stufe):
   nachgebautes LearningView (Herkunft `https://learningview.org`, sandbox-iframe):
   Schüler-Modus, Neuladen, Speicherfehler, Einzelansicht, Klassenübersicht (inkl. HTML in Namen, kaputte Daten,
   abgelehnte Freigabe), Vorschau, keine Antwort, fremde Nachrichten.
