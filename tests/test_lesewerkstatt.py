@@ -56,7 +56,7 @@ async def main():
         await fr.click("#closeInfo")
 
         # Mission „Wort → Bild“: alle drei Fehlerstufen
-        c("Pakete als Stufen", await fr.evaluate("APP.levels.map(l=>l.id).join()") == "winter,weihnachten,tiere,buchstaben,wdh", await fr.evaluate("APP.levels.map(l=>l.id).join()"))
+        c("Pakete als Stufen", await fr.evaluate("APP.levels.map(l=>l.id).join()") == "winter,weihnachten,tiere,familie,koerper,kleidung,buchstaben,wdh", await fr.evaluate("APP.levels.map(l=>l.id).join()"))
         c("alle Pakete offen", await fr.evaluate("!document.querySelector('#levels .levelbtn.locked')"))
         await fr.click("[data-l=winter]"); await fr.click('[data-m="lesen"]')
         c("Aufgabe offen", await screen(fr) == "task")
@@ -71,7 +71,7 @@ async def main():
         await wait_unlocked(fr, 6000)
         c("nach 3 s wieder frei", not await locked(fr))
         await wrong(fr)
-        c("2. Fehler: Pflicht-Hilfe (Fingeralphabet-Video)", await locked(fr) and await fr.evaluate("!!document.querySelector('#show .pvid[data-vid^=FA_]')"))
+        c("2. Fehler: Pflicht-Hilfe (Fingeralphabet-Video)", await locked(fr) and await fr.evaluate("!!document.querySelector('#show .pvid[data-vid^=BU_]')"))
         await shot(pg, "04_hilfe_fingeralphabet")
         await wait_unlocked(fr, 12000)
         await wrong(fr)
@@ -131,21 +131,30 @@ async def main():
         # Meine Wörter
         await fr.click("#map [data-go=start]")
         await fr.click('.extrabtn[data-x="meine"]')
-        c("Meine Wörter: 30 Karten", await fr.evaluate("document.querySelectorAll('.mwk').length") == 30)
-        c("Meine Wörter: Weihnachten noch neu", await fr.evaluate("[...document.querySelectorAll('.mwk')].filter(e=>e.dataset.s==='0').length") == 22)
+        c("Meine Wörter: 75 Karten", await fr.evaluate("document.querySelectorAll('.mwk').length") == 75)
+        c("Meine Wörter: alles außer Winter noch neu", await fr.evaluate("[...document.querySelectorAll('.mwk')].filter(e=>e.dataset.s==='0').length") == 67)
         await shot(pg, "07b_meine_woerter")
         await fr.evaluate("go('start')")
 
         # Lexikon (Extra)
         await fr.click('.extrabtn[data-x="lexikon"]')
-        c("Lexikon: 3 Paket-Reiter", await fr.evaluate("document.querySelectorAll('.reiter button').length") == 3)
+        c("Lexikon: 6 Paket-Reiter", await fr.evaluate("document.querySelectorAll('.reiter button').length") == 6)
         await fr.click('.reiter button[data-p="weihnachten"]')
         c("Lexikon: 10 Weihnachtswörter", await fr.evaluate("document.querySelectorAll('.lex button').length") == 10)
         await fr.click('.lex button[data-k="geschenk"]')
         c("Lexikon: Gebärdenvideo", await fr.evaluate("!!document.querySelector('.lexdetail .pvid[data-vid=GESCHENK]')"))
         await fr.click("#lexFa")
-        c("Lexikon: Fingeralphabet", await fr.evaluate("!!document.querySelector('.lexdetail .pvid[data-vid=FA_GESCHENK]')"))
+        c("Lexikon: Fingeralphabet", await fr.evaluate("!!document.querySelector('.lexdetail .pvid[data-vid=\"BU_G+BU_E+BU_SCH+BU_E+BU_N+BU_K\"]')"))
         await pg.wait_for_timeout(800); await shot(pg, "08_lexikon")
+
+        # Verwechslungsgruppen: nie gemeinsam als Antworten (Mama/Frau, Hemd/Bluse …)
+        ok = await fr.evaluate("""(() => { for (let n = 0; n < 40; n++) for (const id of WORTE.map(x => x.id)) { const a = ablenker(id, n % 2 === 1); if (W[id].gr && a.some(x => W[x].gr === W[id].gr)) return id; } return true; })()""")
+        c("Verwechslungsgruppen werden nie gemischt", ok is True, ok)
+        c("Ablenker reichen in jedem Paket (3)", await fr.evaluate("WORTE.every(x => ablenker(x.id, false).length === 3)"))
+        # Fingeralphabet als Folge der Buchstabenclips
+        c("Folge: alle Buchstabenclips eingebettet", await fr.evaluate("WORTE.every(x => vidHas(faVid(x.w)))"))
+        c("keine Fingeralphabet-Videos je Wort mehr", await fr.evaluate("!Object.keys(VIDEOS).some(k => k.startsWith('FA_'))"))
+        c("Folge spielt den nächsten Buchstaben", await fr.evaluate("""new Promise(res => { const v = vidMake('BU_H+BU_U'); const s0 = v.src; v.addEventListener('ended', () => setTimeout(() => res(v.src !== s0), 50), { once: true }); v.play().catch(() => res('kein play')); setTimeout(() => res('timeout'), 8000); })""") is True)
 
         # Tafel
         await fr.evaluate("go('start')")
@@ -161,7 +170,7 @@ async def main():
         await fr.click('.bstknoepfe button[data-i="16"]')
         c("Stand W gespeichert", await fr.evaluate("S.bstand") == 16 and await fr.evaluate("LZ[S.bstand]") == "w")
         info = await fr.evaluate("$('bstInfo').textContent")
-        c("Info: 10 von 30 lesbar (Kuh, Huhn mit H)", info.startswith("10 von 30"), info)
+        c("Info: 28 von 75 lesbar (Kuh, Huhn mit H)", info.startswith("28 von 75"), info)
         c("Knöpfe M bis W markiert", await fr.evaluate("document.querySelectorAll('.bstknoepfe button.on').length") == 17)
         await shot(pg, "10_buchstabenstand")
         await fr.click("#closeInfo")
@@ -203,7 +212,7 @@ async def main():
         for i in reversed(range(n)):
             await fr.click('#answers [data-slot="%d"]' % i)
         await legen(fr, True)
-        c("Wort legen 2. Fehler: Fingeralphabet-Video als Hilfe", await fr.evaluate("!!document.querySelector('#show .pvid[data-vid^=FA_]')"))
+        c("Wort legen 2. Fehler: Fingeralphabet-Video als Hilfe", await fr.evaluate("!!document.querySelector('#show .pvid[data-vid^=BU_]')"))
         await pg.wait_for_timeout(800); await shot(pg, "14_legen_hilfe")
         await wait_unlocked(fr, 12000)
         for i in reversed(range(n)):

@@ -71,6 +71,8 @@ python3 tests/test_learningview.py dist/meine-app.html                  # 4. pr�
   Fehlt ein Video, erscheint der Ersatz.
 * `--video-size` – Größe der eingebetteten Videos (Standard `640x360`; `360x270` für 4:3-Aufnahmen wie gebaerdenlernen.de).
   Videonamen werden auch aus Feldern `vid: "NAME"` / `vidFa: "NAME"` gelesen (für `signVid(T.vid)` mit Namen aus einer Tabelle).
+  Folgen: `signVid('A+B+C')` spielt die eingebetteten Videos A, B, C nacheinander in Schleife (`vidHas(name)` prüft, ob alle da sind) –
+  z. B. ein Wort im Fingeralphabet aus 32 Buchstabenclips statt eines eigenen Videos je Wort (Lesewerkstatt: rund 0,05 statt 0,22 MB pro Wort).
 * `--no-signs` – Gebärdenfelder ganz weglassen (keine Platzhalter). Für eine **Fassung zum Weitergeben**, die keine
   lizenzierten Bilder enthalten darf.
 * Ergebnis: `dist/<id>.html` (Ordner `dist/` wird nicht eingecheckt).

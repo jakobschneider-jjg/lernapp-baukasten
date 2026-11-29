@@ -11,7 +11,7 @@ const paketId = p => p.toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").r
 const woerterVon = lid => WORTE.filter(x => paketId(x.paket) === lid).map(x => x.id);
 const paketVon = id => paketId(W[id].paket);
 const wortVon = id => W[id].w;
-const hatVideo = n => typeof VIDEOS !== "undefined" && !!VIDEOS[n] && vidOn();
+const hatVideo = n => vidHas(n) && vidOn();
 const PRO_MISSION = 8;
 
 /* ---------- Lernstand je Wort: 0 neu · 1 geübt · 2 sicher (3× richtig ohne Hilfe) · 3 gefestigt (≥ 7 Tage später wieder richtig) ---------- */
@@ -59,7 +59,7 @@ const lang = id => wortVon(id).length > 9 ? " lang" : "";
 const wortGross = id => '<span class="wortgross' + lang(id) + '">' + wortVon(id) + '</span>';
 const ikon = (a, b) => '<g transform="translate(10,40) scale(1.9)">' + innen(SYM[a]) + '</g><g transform="translate(100,40) scale(1.9)">' + innen(SYM[b]) + '</g>';
 
-/* ---------- Ablenker: Wörter desselben Pakets; bei Wort-Antworten ähnlich geschriebene (Hund/Huhn/Hase) ---------- */
+/* ---------- Ablenker: Wörter desselben Pakets ohne Wörter derselben Verwechslungsgruppe; bei Wort-Antworten ähnlich geschriebene (Hund/Huhn/Hase) ---------- */
 function aehnlich(a, b) {
   a = a.toLowerCase(); b = b.toLowerCase(); let s = 0;
   if (a[0] === b[0]) s += 3; if (a.slice(0, 2) === b.slice(0, 2)) s += 2;
@@ -68,7 +68,8 @@ function aehnlich(a, b) {
   return s + Math.random() * 1.5;
 }
 function ablenker(id, nachSchrift) {
-  const rest = woerterVon(paketVon(id)).filter(x => x !== id);
+  const gr = W[id].gr;   /* Verwechslungsgruppe (Mama/Frau, Hemd/Bluse, Finger/Daumen …): nie gemeinsam als Antworten */
+  const rest = woerterVon(paketVon(id)).filter(x => x !== id && !(gr && W[x].gr === gr));
   if (!nachSchrift) return shuffle(rest).slice(0, 3);
   return rest.map(x => [x, aehnlich(wortVon(id), wortVon(x))]).sort((p, q) => q[1] - p[1]).slice(0, 3).map(p => p[0]);
 }
@@ -83,7 +84,7 @@ function hilfeLangsam(ctx, id) {   /* Gebärde → Bild: Gebärde langsam und no
   setTimeout(() => { VF.slow = vorher; if (VF.el) VF.el.playbackRate = vorher ? .5 : 1; }, 6000);
 }
 function hilfeFinger(ctx, id, oben) {   /* Wort-Aufgaben: das Wort im Fingeralphabet (Brücke Handform → Buchstabe) */
-  const v = W[id].vidFa, n = wortVon(id).length;
+  const v = faVid(wortVon(id)), n = faTeile(wortVon(id)).length;
   if (!hatVideo(v)) { ctx.setShow('<div class="zeile">' + oben + '<span class="anlaut">' + wortVon(id)[0] + '</span></div>'); ctx.waitHint(ICON.eye, "So fängt das Wort an.", 4000); return; }
   ctx.setShow('<div class="zeile">' + oben + signVid(v, "") + '</div>');
   ctx.waitHint(SYM.fa, "Schau das Fingeralphabet an.", Math.max(4000, n * 1100 + 800));
@@ -161,6 +162,14 @@ const FA_BILD = {
 };
 const faKachel = t => FA_BILD[t] ? '<img class="fab" src="' + FA_BILD[t] + '" alt=""><span class="fabl">' + FA_NAME(t) + '</span>' : '<span class="fabx">' + FA_NAME(t) + '</span>';
 const FA_ALLE = Object.keys(FA_BILD);
+/* Fingeralphabet als Video: Buchstabenclips von gebaerdenlernen.de (--videos), ein Wort = Folge der Clips */
+const BU_VID = {
+  a: { vid: "BU_A" }, b: { vid: "BU_B" }, c: { vid: "BU_C" }, d: { vid: "BU_D" }, e: { vid: "BU_E" }, f: { vid: "BU_F" }, g: { vid: "BU_G" }, h: { vid: "BU_H" },
+  i: { vid: "BU_I" }, j: { vid: "BU_J" }, k: { vid: "BU_K" }, l: { vid: "BU_L" }, m: { vid: "BU_M" }, n: { vid: "BU_N" }, o: { vid: "BU_O" }, p: { vid: "BU_P" },
+  q: { vid: "BU_Q" }, r: { vid: "BU_R" }, s: { vid: "BU_S" }, t: { vid: "BU_T" }, u: { vid: "BU_U" }, v: { vid: "BU_V" }, w: { vid: "BU_W" }, x: { vid: "BU_X" },
+  y: { vid: "BU_Y" }, z: { vid: "BU_Z" }, ae: { vid: "BU_AE" }, oe: { vid: "BU_OE" }, ue: { vid: "BU_UE" }, sz: { vid: "BU_SZ" }, sch: { vid: "BU_SCH" }, ch: { vid: "BU_CH" }
+};
+function faVid(wort) { return faTeile(wort).map(t => (BU_VID[t] || {}).vid || "?").join("+"); }
 
 /* Wörter für die Lege-Aufgaben: nur Wörter, deren Buchstaben alle eingeführt sind */
 function legeWoerter(n) {
@@ -231,7 +240,7 @@ function lexikon(el) {
   const zeichne = () => {
     let d = "";
     if (wahl) {
-      const v = fa ? W[wahl].vidFa : W[wahl].vid;
+      const v = fa ? faVid(wortVon(wahl)) : W[wahl].vid;
       d = '<div class="lexdetail">' + bildKarte(wahl) + wortGross(wahl)
         + (hatVideo(v) ? signVid(v, "") + '<button class="knopf" id="lexFa">' + (fa ? SYM.hand + " Gebärde" : SYM.fa + " Fingeralphabet") + '</button>' : "") + '</div>';
     }
