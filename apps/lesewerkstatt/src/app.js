@@ -136,7 +136,8 @@ function lzTeile(wort) {   /* Wort in Löwenzahn-Einheiten zerlegen (sch, ch, ei
   }
   return out;
 }
-const lesbarAb = wort => Math.max(...lzTeile(wort).map(g => { const k = LZ.indexOf(g); return k < 0 ? 99 : k; }));
+const LZ_GILT = { dh: "h" };   /* Klassenentscheidung: Dehnungs-h gilt schon mit dem H als eingeführt (Kuh, Huhn) */
+const lesbarAb = wort => Math.max(...lzTeile(wort).map(g => { const k = LZ.indexOf(LZ_GILT[g] || g); return k < 0 ? 99 : k; }));
 const stand = () => (typeof S.bstand === "number" && S.bstand >= 0 && S.bstand < LZ.length) ? S.bstand : LZ.length - 1;
 const lesbar = id => lesbarAb(wortVon(id)) <= stand();
 /* Fingeralphabet-Zeichen eines Wortes (DGS: SCH und CH sind eigene Handformen) */
@@ -297,7 +298,7 @@ const APP = {
     + 'Hilfe oder Lösung setzt ein Wort eine Stufe zurück. Die App wählt zuerst neue und geübte Wörter, dann fällige. Übersicht für das Kind: „Meine Wörter“; '
     + 'in der Klassenübersicht von LearningView steht je Kind, wie viele Wörter sicher sind.</p>'
     + '<p><b>Hilfen:</b> Gebärde → Bild: die Gebärde langsam. Wort-Aufgaben: das Wort im Fingeralphabet. Ohne Videos: der Anfangsbuchstabe.</p>'
-    + '<p><b>Buchstaben:</b> Handform → Buchstabe, Wort legen (Bild + Gebärde → Buchstaben) und Mit den Händen schreiben (Wort → Fingeralphabet-Bilder). Grundlage ist die Buchstabenfolge von Löwenzahn; '
+    + '<p><b>Buchstaben:</b> Handform → Buchstabe, Wort legen (Bild + Gebärde → Buchstaben) und Mit den Händen schreiben (Wort → Fingeralphabet-Bilder). Grundlage ist die Buchstabenfolge von Löwenzahn (das Dehnungs-h gilt schon mit dem H als bekannt); '
     + 'oben den Stand der Klasse einstellen. Lege-Aufgaben nutzen nur Wörter, deren Buchstaben alle eingeführt sind; bei den anderen Aufgaben werden diese Wörter nur bevorzugt. '
     + 'Die Fingeralphabet-Bilder sind vorläufig Standbilder aus den Videos von gebaerdenlernen.de (Bewegungsbuchstaben wie J, Z, Ä, Ö, Ü als Standbild nur eingeschränkt eindeutig).</p>'
     + '<p><b>Hinweis Videos:</b> „Handschuh“ und „Geschenk“ sind im Wörterbuch nur in der Mehrzahl aufgenommen (Mundbild „Handschuhe“, „Geschenke“).</p>'

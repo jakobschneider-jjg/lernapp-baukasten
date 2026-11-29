@@ -161,7 +161,7 @@ async def main():
         await fr.click('.bstknoepfe button[data-i="16"]')
         c("Stand W gespeichert", await fr.evaluate("S.bstand") == 16 and await fr.evaluate("LZ[S.bstand]") == "w")
         info = await fr.evaluate("$('bstInfo').textContent")
-        c("Info: 8 von 30 lesbar", info.startswith("8 von 30"), info)
+        c("Info: 10 von 30 lesbar (Kuh, Huhn mit H)", info.startswith("10 von 30"), info)
         c("Knöpfe M bis W markiert", await fr.evaluate("document.querySelectorAll('.bstknoepfe button.on').length") == 17)
         await shot(pg, "10_buchstabenstand")
         await fr.click("#closeInfo")
