@@ -778,8 +778,10 @@ function erkennenAufgaben(n) {   /* Handform → Buchstabe; neu eingeführte Buc
       prompt: symZeile("fa", "pfeil", "wort"), show: FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : '<span class="fabx gross">?</span>', layout: "names",
       answers: shuffle([t].concat(andere)).map(x => ({ v: x, html: '<span class="wort">' + FA_NAME(x) + '</span>' })), answer: t,
       hint: ctx => {
-        if (bsp) ctx.setShow('<div class="zeile">' + (FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : "") + bildKarte(bsp.id) + '</div>');
-        ctx.waitHint(SYM.bild, bsp ? "Dieses Wort fängt so an." : "", 4000);
+        if (bsp) { ctx.setShow('<div class="zeile">' + (FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : "") + bildKarte(bsp.id) + '</div>'); ctx.waitHint(SYM.bild, "Dieses Wort fängt so an.", 4000); return; }
+        /* kein Wort mit diesem Anfang in der App: zwei falsche Antworten verschwinden (weniger Auswahl, Lösung bleibt offen) */
+        shuffle([...ctx.answers.querySelectorAll(".ans")].filter(b => b.dataset.v !== t)).slice(0, 2).forEach(b => { b.style.visibility = "hidden"; });
+        ctx.waitHint(ICON.eye, "Jetzt sind es nur noch zwei.", 3000);
       },
       sol: { show: (FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : "") + '<span class="wortgross">' + FA_NAME(t) + '</span>', text: "" }
     };

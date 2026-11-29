@@ -174,7 +174,7 @@ async def main():
         c("nur eingeführte Buchstaben", await fr.evaluate("M.tasks.every(t=>t.answers.every(a=>faEingefuehrt(a.v)))"), sorted(set(alle)))
         await pg.wait_for_timeout(300); await shot(pg, "11_erkennen")
         await wrong(fr); await wait_unlocked(fr, 6000); await wrong(fr)
-        c("Hilfe: Beispielwort mit dem Anfangsbuchstaben", await fr.evaluate("!!document.querySelector('#show .bildkarte, #show img.wb, #show .zeile')"))
+        c("Hilfe: Beispielwort oder nur noch zwei Antworten", await fr.evaluate("!!document.querySelector('#show .zeile') || [...document.querySelectorAll('#answers .ans')].filter(b=>b.style.visibility!=='hidden').length===2"))
         await shot(pg, "12_erkennen_hilfe")
         await wait_unlocked(fr, 8000); await right(fr); await fr.click("#nextBtn")
         while await screen(fr) == "task":
