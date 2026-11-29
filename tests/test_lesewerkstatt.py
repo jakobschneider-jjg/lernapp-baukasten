@@ -2,9 +2,10 @@
 Aufruf: python3 tests/test_lesewerkstatt.py <html> <code> [bildordner]
 Prüft: Wartezeit nach dem 1. Fehler, Pflicht-Hilfe nach dem 2., Lösung nach dem 3., Sterne, nichts ausgegraut,
 Wiederholung am Ende, Wartezeit im Lehrkraft-Bereich, Wortpakete, Wortstatus (geübt/sicher/gefestigt), Wiederholen,
-„Meine Wörter“, Lexikon, Tafel, Klassenübersichts-Text, Videos an/aus.
+„Meine Wörter“, Lexikon, Tafel, Klassenübersichts-Text, Videos an/aus,
+Buchstabenstand (Löwenzahn) und die Buchstaben-Stufe (Handform → Buchstabe, Wort legen, Mit den Händen schreiben).
 """
-import asyncio, sys, os
+import asyncio, sys, os, json
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(__file__))
 from helpers import Check, screen, enter_pin, wait_unlocked
@@ -55,7 +56,7 @@ async def main():
         await fr.click("#closeInfo")
 
         # Mission „Wort → Bild“: alle drei Fehlerstufen
-        c("Pakete als Stufen", await fr.evaluate("APP.levels.map(l=>l.id).join()") == "winter,weihnachten,tiere,wdh", await fr.evaluate("APP.levels.map(l=>l.id).join()"))
+        c("Pakete als Stufen", await fr.evaluate("APP.levels.map(l=>l.id).join()") == "winter,weihnachten,tiere,buchstaben,wdh", await fr.evaluate("APP.levels.map(l=>l.id).join()"))
         c("alle Pakete offen", await fr.evaluate("!document.querySelector('#levels .levelbtn.locked')"))
         await fr.click("[data-l=winter]"); await fr.click('[data-m="lesen"]')
         c("Aufgabe offen", await screen(fr) == "task")
@@ -151,6 +152,102 @@ async def main():
         await fr.click("#toBoard")
         c("Tafel offen", await screen(fr) == "board")
         await shot(pg, "09_tafel")
+
+
+        # Buchstabenstand (Löwenzahn) im Lehrkraft-Bereich: bis W
+        await fr.evaluate("go('start')")
+        await enter_pin(fr, CODE)
+        c("Buchstabenstand: 42 Knöpfe", await fr.evaluate("document.querySelectorAll('.bstknoepfe button').length") == 42)
+        await fr.click('.bstknoepfe button[data-i="16"]')
+        c("Stand W gespeichert", await fr.evaluate("S.bstand") == 16 and await fr.evaluate("LZ[S.bstand]") == "w")
+        info = await fr.evaluate("$('bstInfo').textContent")
+        c("Info: 8 von 30 lesbar", info.startswith("8 von 30"), info)
+        c("Knöpfe M bis W markiert", await fr.evaluate("document.querySelectorAll('.bstknoepfe button.on').length") == 17)
+        await shot(pg, "10_buchstabenstand")
+        await fr.click("#closeInfo")
+        lesbar = await fr.evaluate("WORTE.filter(x=>lesbar(x.id)).map(x=>x.id)")
+
+        # Handform -> Buchstabe: nur eingeführte Buchstaben
+        await fr.click("[data-l=buchstaben]"); await fr.click('[data-m="erkennen"]')
+        c("Handform als Bild", await fr.evaluate("!!document.querySelector('#show img.fagross')"))
+        alle = await fr.evaluate("M.tasks.flatMap(t=>t.answers.map(a=>a.v))")
+        c("nur eingeführte Buchstaben", await fr.evaluate("M.tasks.every(t=>t.answers.every(a=>faEingefuehrt(a.v)))"), sorted(set(alle)))
+        await pg.wait_for_timeout(300); await shot(pg, "11_erkennen")
+        await wrong(fr); await wait_unlocked(fr, 6000); await wrong(fr)
+        c("Hilfe: Beispielwort mit dem Anfangsbuchstaben", await fr.evaluate("!!document.querySelector('#show .bildkarte, #show img.wb, #show .zeile')"))
+        await shot(pg, "12_erkennen_hilfe")
+        await wait_unlocked(fr, 8000); await right(fr); await fr.click("#nextBtn")
+        while await screen(fr) == "task":
+            await right(fr); await fr.click("#nextBtn")
+        await fr.click("#doneNext")
+
+        async def legen(fr, falsch=False):
+            ziel = await fr.evaluate("M.tasks[M.i].build.answer")
+            if falsch: ziel = list(reversed(ziel)) if ziel != list(reversed(ziel)) else ziel[1:] + ziel[:1]
+            for z in ziel:
+                await fr.click('#answers .bp[data-v="%s"]' % z)
+            await fr.click("#bCheck")
+
+        # Wort legen: nur lesbare Wörter
+        await fr.click('[data-m="legen"]')
+        wids = await fr.evaluate("M.tasks.map(t=>t.wid)")
+        c("Wort legen: nur lesbare Wörter", wids and all(w in lesbar for w in wids), wids)
+        c("Wort legen: Bild und Gebärdenvideo", await fr.evaluate("!!document.querySelector('#show .pvid[data-vid]')"))
+        pal = await fr.evaluate("M.tasks[M.i].build.palette.map(p=>p.v.toLowerCase())")
+        c("Wort legen: Kacheln nur aus eingeführten Buchstaben", await fr.evaluate("M.tasks.every(t=>t.build.palette.every(p=>{const k=LZ.indexOf(p.v.toLowerCase());return k>=0&&k<=16}))"), pal)
+        await pg.wait_for_timeout(800); await shot(pg, "13_legen")
+        await legen(fr, True)
+        c("Wort legen 1. Fehler: Wartezeit", await locked(fr))
+        await wait_unlocked(fr, 6000)
+        n = await fr.evaluate("M.tasks[M.i].build.n")
+        for i in reversed(range(n)):
+            await fr.click('#answers [data-slot="%d"]' % i)
+        await legen(fr, True)
+        c("Wort legen 2. Fehler: Fingeralphabet-Video als Hilfe", await fr.evaluate("!!document.querySelector('#show .pvid[data-vid^=FA_]')"))
+        await pg.wait_for_timeout(800); await shot(pg, "14_legen_hilfe")
+        await wait_unlocked(fr, 12000)
+        for i in reversed(range(n)):
+            await fr.click('#answers [data-slot="%d"]' % i)
+        await legen(fr)
+        c("Wort legen: richtig nach Hilfe -> 'h'", await fr.evaluate("M.res[M.i]") == "h")
+        await fr.click("#nextBtn")
+        while await screen(fr) == "task":
+            await legen(fr); await fr.click("#nextBtn")
+        c("Wort legen fertig", await screen(fr) == "done")
+        await fr.click("#doneNext")
+
+        # Mit den Händen schreiben: Fingeralphabet-Kacheln, Hilfe = Buchstaben darunter
+        await fr.click('[data-m="haende"]')
+        c("Hände: Wort groß gezeigt", await fr.evaluate("!!document.querySelector('#show .wortgross')"))
+        c("Hände: Kacheln mit Handform-Bildern", await fr.evaluate("document.querySelectorAll('#answers .bp img.fab').length") >= 4)
+        c("Hände: Buchstaben zuerst verborgen", await fr.evaluate("getComputedStyle(document.querySelector('#answers .bp .fabl')).display") == "none")
+        await legen(fr)
+        await pg.wait_for_timeout(300); await shot(pg, "15_haende")
+        await fr.click("#nextBtn")
+        await legen(fr, True); await wait_unlocked(fr, 6000)
+        n = await fr.evaluate("M.tasks[M.i].build.n")
+        for i in reversed(range(n)):
+            await fr.click('#answers [data-slot="%d"]' % i)
+        await legen(fr, True)
+        c("Hände 2. Fehler: Buchstaben unter den Handformen", await fr.evaluate("getComputedStyle(document.querySelector('#answers .bp .fabl')).display") == "block")
+        await shot(pg, "16_haende_hilfe")
+        await wait_unlocked(fr, 8000)
+        for i in reversed(range(n)):
+            await fr.click('#answers [data-slot="%d"]' % i)
+        c("Buchstaben bleiben nach dem Neuzeichnen", await fr.evaluate("getComputedStyle(document.querySelector('#answers .bp .fabl')).display") == "block")
+        await legen(fr)
+        c("Hände: richtig nach Hilfe -> 'h'", await fr.evaluate("M.res[M.i]") == "h")
+        await fr.click("#nextBtn")
+        while await screen(fr) == "task":
+            await legen(fr); await fr.click("#nextBtn")
+        c("Hände fertig", await screen(fr) == "done")
+        c("Lege-Aufgaben zählen im Wortstatus", await fr.evaluate("%s.every(w=>!!S.ws[w])" % json.dumps(wids)))
+        await fr.click("#doneNext")
+        # Stand bleibt beim Zurücksetzen erhalten
+        await fr.evaluate("go('start')")
+        await enter_pin(fr, CODE); await fr.click("#resetAll"); await fr.click("#resetYes")
+        c("Buchstabenstand bleibt nach Zurücksetzen", await fr.evaluate("S.bstand") == 16)
+        await fr.click("#closeInfo")
 
         # Schalter Videos aus -> Ersatz (Wort statt Video bei Gebärde → Bild)
         await fr.evaluate("go('start')")

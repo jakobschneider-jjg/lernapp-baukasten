@@ -31,7 +31,7 @@ function wortErgebnis(t, res) {
 }
 /* Auswahl: zuerst neue und geübte Wörter, dann fällige sichere, dann der Rest (jeweils gemischt) */
 function auswahl(ids, n) {
-  const rang = id => { const w = ws(id); return w.s <= 1 ? 0 : faellig(w) ? 1 : 2; };
+  const rang = id => { const w = ws(id); return (w.s <= 1 ? 0 : faellig(w) ? 2 : 4) + (lesbar(id) ? 0 : 1); };   /* lesbare Wörter (Buchstabenstand) leicht bevorzugt */
   return shuffle(ids).sort((a, b) => rang(a) - rang(b)).slice(0, n);
 }
 function wiederholListe(n) {
@@ -109,9 +109,114 @@ function aufgabe(id, art) {
   };
 }
 function tasksFor(level, mid) {
+  if (level === "buchstaben") {
+    if (mid === "erkennen") return erkennenAufgaben(PRO_MISSION);
+    return legeWoerter(6).map(id => mid === "legen" ? legeAufgabe(id) : haendeAufgabe(id));
+  }
   if (level === "wdh") return wiederholListe(PRO_MISSION).map(id => aufgabe(id, ["zeigen", "finden", "lesen"][Math.floor(Math.random() * 3)]));
   const ids = woerterVon(level);
   return auswahl(ids, Math.min(PRO_MISSION, ids.length)).map(id => aufgabe(id, mid));
+}
+
+
+/* ---------- Löwenzahn-Reihenfolge (Fibel der Klassen), Buchstabenstand, Fingeralphabet ---------- */
+const LZ = ["m", "a", "i", "o", "p", "t", "l", "h", "f", "u", "r", "n", "s", "e", "d", "k", "w", "ei", "ch", "g", "au", "b", "ie", "ng", "sch", "v", "z", "eu", "j", "ß", "dh", "tz", "ck", "ä", "ü", "ö", "sp/st", "pf", "qu", "c", "y", "x"];
+const LZ_NAME = g => g === "dh" ? "Dehnungs-h" : g === "sp/st" ? "Sp/St" : g.charAt(0).toUpperCase() + g.slice(1);
+const VOK = "aeiouäöü";
+function lzTeile(wort) {   /* Wort in Löwenzahn-Einheiten zerlegen (sch, ch, ei, au, ie, eu, ng, tz, ck, pf, qu, Sp/St am Anfang, Dehnungs-h) */
+  const w = wort.toLowerCase(), out = []; let i = 0;
+  while (i < w.length) {
+    if (i === 0 && (w.startsWith("sp") || w.startsWith("st"))) { out.push("sp/st"); i += 2; continue; }
+    const g = ["sch", "ch", "ei", "au", "äu", "eu", "ie", "ng", "tz", "ck", "pf", "qu"].find(x => w.startsWith(x, i));
+    if (g) { if (g === "äu") out.push("ä", "eu"); else out.push(g); i += g.length; continue; }
+    const c = w[i];
+    if (c === "h" && i > 0 && VOK.includes(w[i - 1]) && (i + 1 === w.length || !VOK.includes(w[i + 1]))) out.push("dh");
+    else if (/[a-zäöüß]/.test(c)) out.push(c);
+    i++;
+  }
+  return out;
+}
+const lesbarAb = wort => Math.max(...lzTeile(wort).map(g => { const k = LZ.indexOf(g); return k < 0 ? 99 : k; }));
+const stand = () => (typeof S.bstand === "number" && S.bstand >= 0 && S.bstand < LZ.length) ? S.bstand : LZ.length - 1;
+const lesbar = id => lesbarAb(wortVon(id)) <= stand();
+/* Fingeralphabet-Zeichen eines Wortes (DGS: SCH und CH sind eigene Handformen) */
+function faTeile(wort) {
+  const w = wort.toLowerCase(), out = [], um = { "ä": "ae", "ö": "oe", "ü": "ue", "ß": "sz" }; let i = 0;
+  while (i < w.length) {
+    if (w.startsWith("sch", i)) { out.push("sch"); i += 3; } else if (w.startsWith("ch", i)) { out.push("ch"); i += 2; }
+    else { if (/[a-zäöüß]/.test(w[i])) out.push(um[w[i]] || w[i]); i++; }
+  }
+  return out;
+}
+const FA_LZ = t => ({ ae: "ä", oe: "ö", ue: "ü", sz: "ß" })[t] || t;   /* Fingeralphabet-Zeichen → Löwenzahn-Einheit */
+const faEingefuehrt = t => { const k = LZ.indexOf(FA_LZ(t)); return k >= 0 && k <= stand(); };
+const FA_NAME = t => ({ ae: "Ä ä", oe: "Ö ö", ue: "Ü ü", sz: "ß", sch: "Sch sch", ch: "Ch ch" })[t] || (t.toUpperCase() + " " + t);
+/* Platzhalter: Standbilder aus den Buchstabenvideos von gebaerdenlernen.de (--images); später eigene Fotos */
+const FA_BILD = {
+  a: imgSrc("FA_A"), b: imgSrc("FA_B"), c: imgSrc("FA_C"), d: imgSrc("FA_D"), e: imgSrc("FA_E"), f: imgSrc("FA_F"), g: imgSrc("FA_G"), h: imgSrc("FA_H"),
+  i: imgSrc("FA_I"), j: imgSrc("FA_J"), k: imgSrc("FA_K"), l: imgSrc("FA_L"), m: imgSrc("FA_M"), n: imgSrc("FA_N"), o: imgSrc("FA_O"), p: imgSrc("FA_P"),
+  q: imgSrc("FA_Q"), r: imgSrc("FA_R"), s: imgSrc("FA_S"), t: imgSrc("FA_T"), u: imgSrc("FA_U"), v: imgSrc("FA_V"), w: imgSrc("FA_W"), x: imgSrc("FA_X"),
+  y: imgSrc("FA_Y"), z: imgSrc("FA_Z"), ae: imgSrc("FA_AE"), oe: imgSrc("FA_OE"), ue: imgSrc("FA_UE"), sz: imgSrc("FA_SZ"), sch: imgSrc("FA_SCH"), ch: imgSrc("FA_CH")
+};
+const faKachel = t => FA_BILD[t] ? '<img class="fab" src="' + FA_BILD[t] + '" alt=""><span class="fabl">' + FA_NAME(t) + '</span>' : '<span class="fabx">' + FA_NAME(t) + '</span>';
+const FA_ALLE = Object.keys(FA_BILD);
+
+/* Wörter für die Lege-Aufgaben: nur Wörter, deren Buchstaben alle eingeführt sind */
+function legeWoerter(n) {
+  let ids = WORTE.map(x => x.id).filter(lesbar);
+  if (ids.length < 3) ids = WORTE.map(x => x.id).sort((a, b) => lesbarAb(wortVon(a)) - lesbarAb(wortVon(b))).slice(0, 6);
+  return auswahl(ids, Math.min(n, ids.length));
+}
+function legeAufgabe(id) {   /* Bild + Gebärde → Wort aus Buchstaben legen */
+  const zeichen = [...wortVon(id)];
+  const bekannt = LZ.slice(0, stand() + 1).filter(g => g.length === 1 && g !== "ß");
+  const extra = shuffle(bekannt.filter(b => !zeichen.map(z => z.toLowerCase()).includes(b))).slice(0, 3);
+  const pal = shuffle([...new Set(zeichen)].concat(extra));
+  return {
+    wid: id, prompt: symZeile("bild", "hand", "pfeil", "wort"), show: '<div class="zeile">' + bildKarte(id) + signVid(W[id].vid, "") + '</div>', layout: "legen",
+    build: {
+      n: zeichen.length, answer: zeichen, palette: pal.map(b => ({ v: b, html: '<span class="kb">' + b + '</span>' })),
+      view: (arr, o) => '<div class="slots">' + arr.map((v, i) => '<span class="lslot' + (o.sel === i ? " sel" : "") + '" data-slot="' + i + '">' + (v || "") + '</span>').join("") + '</div>'
+    },
+    hint: ctx => hilfeFinger(ctx, id, bildKarte(id)), sol: { show: '<div class="zeile">' + bildKarte(id) + wortGross(id) + '</div>', text: "" }
+  };
+}
+function haendeAufgabe(id) {   /* geschriebenes Wort → mit Fingeralphabet-Bildern legen */
+  const z = faTeile(wortVon(id));
+  const extra = shuffle(FA_ALLE.filter(t => faEingefuehrt(t) && !z.includes(t))).slice(0, 3);
+  const pal = shuffle([...new Set(z)].concat(extra));
+  const t = {
+    wid: id, prompt: symZeile("wort", "pfeil", "fa"), show: wortGross(id), layout: "haende",
+    build: {
+      n: z.length, answer: z, palette: pal.map(x => ({ v: x, html: faKachel(x) })),
+      view: (arr, o) => '<div class="slots fa">' + arr.map((v, i) => '<span class="lslot' + (o.sel === i ? " sel" : "") + '" data-slot="' + i + '">' + (v ? faKachel(v) : "") + '</span>').join("") + '</div>'
+    },
+    sol: { show: '<div class="zeile">' + wortGross(id) + bildKarte(id) + '</div>', text: "" }
+  };
+  t.hint = ctx => {   /* Hilfe: Buchstaben unter den Handformen zeigen (bleiben bis zum Ende der Aufgabe) */
+    t.layout = "haende mitbuchstaben"; ctx.answers.classList.add("mitbuchstaben");
+    ctx.waitHint(SYM.fa, "Unter den Händen stehen jetzt die Buchstaben.", 4000);
+  };
+  return t;
+}
+function erkennenAufgaben(n) {   /* Handform → Buchstabe; neu eingeführte Buchstaben kommen öfter */
+  const bekannt = FA_ALLE.filter(faEingefuehrt);
+  const gewicht = t => 1 + Math.max(0, LZ.indexOf(FA_LZ(t)) - stand() + 5);
+  const topf = []; bekannt.forEach(t => { for (let i = 0; i < gewicht(t); i++) topf.push(t); });
+  const ziele = []; shuffle(topf).forEach(t => { if (ziele.length < n && !ziele.includes(t)) ziele.push(t); });
+  return ziele.map(t => {
+    const andere = shuffle(bekannt.filter(x => x !== t)).slice(0, 3);
+    const bsp = WORTE.find(x => faTeile(x.w)[0] === t);
+    return {
+      prompt: symZeile("fa", "pfeil", "wort"), show: FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : '<span class="fabx gross">?</span>', layout: "names",
+      answers: shuffle([t].concat(andere)).map(x => ({ v: x, html: '<span class="wort">' + FA_NAME(x) + '</span>' })), answer: t,
+      hint: ctx => {
+        if (bsp) ctx.setShow('<div class="zeile">' + (FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : "") + bildKarte(bsp.id) + '</div>');
+        ctx.waitHint(SYM.bild, bsp ? "Dieses Wort fängt so an." : "", 4000);
+      },
+      sol: { show: (FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : "") + '<span class="wortgross">' + FA_NAME(t) + '</span>', text: "" }
+    };
+  });
 }
 
 /* ---------- Extras: Wörter-Lexikon und „Meine Wörter“ ---------- */
@@ -154,13 +259,27 @@ const APP = {
   errorFlow: "stufen", errorWait: 5000, waitText: "Schau noch einmal genau.",
   hero: () => '<div class="herorow">' + ["schneemann", "stern", "katze"].map(bildImg).join("") + '</div>',
   levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["zeigen", "finden", "lesen"] }))
+    .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "legen", "haende"] }])
     .concat([{ id: "wdh", marks: "", label: "Wiederholen", icons: () => '<span class="lvbild">' + SYM.kreis + '</span>', missions: ["mix"] }]),
   missions: {
     zeigen: { name: "Gebärde → Bild", icon: () => ikon("hand", "bild") },
     finden: { name: "Bild → Wort", icon: () => ikon("bild", "wort") },
     lesen: { name: "Wort → Bild", icon: () => ikon("wort", "bild") },
+    erkennen: { name: "Handform → Buchstabe", icon: () => ikon("fa", "wort") },
+    legen: { name: "Wort legen", icon: () => ikon("hand", "wort") },
+    haende: { name: "Mit den Händen schreiben", icon: () => ikon("wort", "fa") },
     mix: { name: "Gemischt", icon: () => '<g transform="translate(40,40) scale(2.5)">' + innen(SYM.kreis) + '</g>' }
   },
+  teacher: {
+    html: () => '<div class="bstand"><p><b>Buchstabenstand der Klasse (Löwenzahn)</b> – bis einschließlich:</p><div class="bstknoepfe">'
+      + LZ.map((g, i) => '<button data-i="' + i + '">' + LZ_NAME(g) + '</button>').join("") + '</div><p class="bstinfo" id="bstInfo"></p></div>',
+    wire: root => root.querySelectorAll(".bstknoepfe button").forEach(b => b.addEventListener("click", () => { S.bstand = +b.dataset.i; save(); renderSwitches(); toast("Buchstabenstand: bis " + LZ_NAME(LZ[S.bstand])); })),
+    render: root => {
+      root.querySelectorAll(".bstknoepfe button").forEach(b => b.classList.toggle("on", +b.dataset.i <= stand()));
+      const n = WORTE.filter(x => lesbar(x.id)).length; root.querySelector("#bstInfo").textContent = n + " von " + WORTE.length + " Wörtern sind damit vollständig lesbar (Lege-Aufgaben nutzen nur diese).";
+    }
+  },
+  keepOnReset: ["bstand"],
   buildTasks: tasksFor,
   onTaskResult: wortErgebnis,
   score: st => { const n = zaehle(st); return (n[1] + 2 * n[2] + 3 * n[3]) / (3 * WORTE.length); },
@@ -178,5 +297,8 @@ const APP = {
     + 'Hilfe oder Lösung setzt ein Wort eine Stufe zurück. Die App wählt zuerst neue und geübte Wörter, dann fällige. Übersicht für das Kind: „Meine Wörter“; '
     + 'in der Klassenübersicht von LearningView steht je Kind, wie viele Wörter sicher sind.</p>'
     + '<p><b>Hilfen:</b> Gebärde → Bild: die Gebärde langsam. Wort-Aufgaben: das Wort im Fingeralphabet. Ohne Videos: der Anfangsbuchstabe.</p>'
+    + '<p><b>Buchstaben:</b> Handform → Buchstabe, Wort legen (Bild + Gebärde → Buchstaben) und Mit den Händen schreiben (Wort → Fingeralphabet-Bilder). Grundlage ist die Buchstabenfolge von Löwenzahn; '
+    + 'oben den Stand der Klasse einstellen. Lege-Aufgaben nutzen nur Wörter, deren Buchstaben alle eingeführt sind; bei den anderen Aufgaben werden diese Wörter nur bevorzugt. '
+    + 'Die Fingeralphabet-Bilder sind vorläufig Standbilder aus den Videos von gebaerdenlernen.de (Bewegungsbuchstaben wie J, Z, Ä, Ö, Ü als Standbild nur eingeschränkt eindeutig).</p>'
     + '<p><b>Hinweis Videos:</b> „Handschuh“ und „Geschenk“ sind im Wörterbuch nur in der Mehrzahl aufgenommen (Mundbild „Handschuhe“, „Geschenke“).</p>'
 };

@@ -49,7 +49,12 @@ def image_data(path, max_side=320):
     """App-Bild als PNG (Transparenz bleibt) verkleinern und als Daten-URI zurückgeben."""
     try:
         from PIL import Image
-        im = Image.open(path).convert("RGBA")
+        im = Image.open(path)
+        if path.lower().endswith((".jpg", ".jpeg")):   # Fotos ohne Transparenz: als JPEG (deutlich kleiner)
+            im = im.convert("RGB"); im.thumbnail((max_side, max_side))
+            b = io.BytesIO(); im.save(b, "JPEG", quality=80, optimize=True)
+            return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
+        im = im.convert("RGBA")
         im.thumbnail((max_side, max_side))
         b = io.BytesIO(); im.save(b, "PNG", optimize=True)
         return "data:image/png;base64," + base64.b64encode(b.getvalue()).decode()
@@ -57,7 +62,7 @@ def image_data(path, max_side=320):
         return "data:image/png;base64," + base64.b64encode(open(path, "rb").read()).decode()
 
 def find_sign(folder, word):
-    for name in os.listdir(folder):
+    for name in sorted(os.listdir(folder)):
         stem, ext = os.path.splitext(name)
         if stem.upper() == word.upper() and ext.lower() in (".jpg", ".jpeg", ".png"):
             return os.path.join(folder, name)
