@@ -43,6 +43,11 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     **Quellen:** eigene Aufnahmen nach der Drehliste; für **einzelne gebärdete Wörter** auch **gebaerdenlernen.de**
     (CC BY-NC-SA laut Jakob; Quelle nennen, nicht kommerziell, gleiche Lizenz).
 
+15. **Fehlertypen statt nur richtig/falsch** (Textaufgaben-Trainer, Nov. 2026): Jeder Ablenker steht für einen typischen
+    Fehler (z. B. Rechenart vertauscht, verzählt, Wort verwechselt). Die Klassenübersicht zeigt den häufigsten Typ je Kind;
+    nach zwei gleichen Fehlern in einer Mission schlägt die App eine passende frühere Mission vor (Karte, keine Sperre).
+    Wirkung in der Erprobung prüfen.
+
 ## Technik
 
 1. Eine HTML-Datei, alles eingebettet (Gebärden als JPEG-Daten, 360 × 270, Qualität 72). Läuft offline.

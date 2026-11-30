@@ -20,11 +20,11 @@ function cellBar(have, tot) {
 }
 function tableHead() {
   const tr = el("tr");
-  ["Name", "Stand"].concat(ORDER().map(levelName), ["Abzeichen", "1. Versuch richtig", "Hilfe genutzt", "Lösung gezeigt", "zuletzt aktiv"]).forEach(h => tr.appendChild(el("th", null, h)));
+  ["Name", "Stand"].concat(ORDER().map(levelName), ["Abzeichen", "1. Versuch richtig", "Hilfe genutzt", "Lösung gezeigt"], APP.errTypes ? ["häufigster Fehler"] : [], ["zuletzt aktiv"]).forEach(h => tr.appendChild(el("th", null, h)));
   return tr;
 }
 function summaryRow(name, raw) {
-  const cols = ORDER().length + 7, tr = el("tr"); tr.appendChild(el("td", "name", name));
+  const cols = ORDER().length + 7 + (APP.errTypes ? 1 : 0), tr = el("tr"); tr.appendChild(el("td", "name", name));
   let st = null; if (raw) { try { st = JSON.parse(raw); } catch (e) { st = "bad"; } }
   if (!st || typeof st !== "object") { const td = el("td", "empty", st === "bad" ? "Lernstand nicht lesbar" : "noch nicht begonnen"); td.colSpan = cols; tr.appendChild(td); return tr; }
   tr.appendChild(el("td", null, reachedText(st)));
@@ -36,9 +36,13 @@ function summaryRow(name, raw) {
   tr.appendChild(el("td", "num", x.n ? pct(x.first, x.n) : "–"));
   tr.appendChild(el("td", "num", x.n ? String(x.hint) : "–"));
   tr.appendChild(el("td", "num", x.n ? String(x.sol) : "–"));
+  if (APP.errTypes) tr.appendChild(el("td", null, topErr(st, lv)));
   tr.appendChild(el("td", "num", fmtTime(st.t)));
   return tr;
 }
+/* Fehlertypen (APP.errTypes = { R: "Rechenart", … }): Summe über die Stufen, häufigster Typ als Text */
+function errSum(st, levels) { const r = {}; levels.forEach(l => { const x = (st.errs || {})[l]; if (x && typeof x === "object") for (const k in x) if (APP.errTypes[k]) r[k] = (r[k] || 0) + (+x[k] || 0); }); return r; }
+function topErr(st, levels) { const e = Object.entries(errSum(st, levels)).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]); return e.length ? e.slice(0, 2).map(([k, n]) => APP.errTypes[k] + " (" + n + ")").join(", ") : "–"; }
 function renderClass(rows) {
   const box = $("lvTable"); box.textContent = "";
   const tb = el("table", "lvtab"); tb.appendChild(tableHead());
@@ -74,7 +78,7 @@ function renderReview() {
   }));
   box.appendChild(tb);
   const x = sumStats(S, levelsOf(S));
-  $("rvStats").textContent = x.n ? ("Beantwortete Aufgaben: " + x.n + " · im 1. Versuch richtig: " + pct(x.first, x.n) + " · Hilfe genutzt: " + x.hint + " · Lösung gezeigt: " + x.sol) : "Noch keine Aufgaben bearbeitet.";
+  $("rvStats").textContent = x.n ? ("Beantwortete Aufgaben: " + x.n + " · im 1. Versuch richtig: " + pct(x.first, x.n) + " · Hilfe genutzt: " + x.hint + " · Lösung gezeigt: " + x.sol + (APP.errTypes ? " · häufigster Fehler: " + topErr(S, levelsOf(S)) : "")) : "Noch keine Aufgaben bearbeitet.";
   const flags = Object.entries(APP.locks || {}).map(([id, L]) => L.label + (S.locksOpen[id] ? " offen" : " gesperrt"));
   if (S.unlockAll) flags.push("alle Stufen offen (Lehrkraft)");
   flags.push("zuletzt aktiv: " + fmtTime(S.t));

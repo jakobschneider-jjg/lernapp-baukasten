@@ -40,6 +40,13 @@ function scoreScaled() {
   const tot = ORDER().reduce((a, l) => a + levelTotalAll(l), 0);
   return Math.min(1, ORDER().reduce((a, l) => a + starsOf(S, l), 0) / Math.max(1, tot));
 }
+/* Fehlertypen (optional): Antwort a.e, Bau-Aufgabe build.errType(arr), eigene Aufgabe ctx.bad(node, typ).
+   Gezählt je Stufe in S.errs (ohne Wiederholungen am Ende) und je Mission in M.errT. Namen der Typen: APP.errTypes. */
+function errRec(type, t) {
+  if (!type || (t && t.again)) return;
+  const L = S.errs[S.level] = S.errs[S.level] || {}; L[type] = (L[type] || 0) + 1;
+  if (M) M.errT[type] = (M.errT[type] || 0) + 1;
+}
 function stat(level) { S.stats[level] = S.stats[level] || { n: 0, first: 0, hint: 0, sol: 0 }; return S.stats[level]; }
 
 function badgeSVG(mid, big) {
@@ -110,7 +117,7 @@ function renderMap() {
 
 /* ---------- Mission und Aufgaben ---------- */
 let M = null;
-function startMission(mid) { const tasks = APP.buildTasks(S.level, mid); M = { mid, tasks, base: tasks.length, i: 0, stars: 0, res: [], err: 0 }; go("task"); renderTask(); }
+function startMission(mid) { const tasks = APP.buildTasks(S.level, mid); M = { mid, tasks, base: tasks.length, i: 0, stars: 0, res: [], err: 0, errT: {} }; go("task"); renderTask(); }
 function renderDots() {
   $("pdots").innerHTML = M.tasks.map((t, i) => { const r = M.res[i]; return '<span class="dot ' + (r === "s" ? "s" : r === "d" ? "d" : r === "r" ? "r" : "") + (t.again ? " again" : "") + '" style="' + (i === M.i ? "outline:3px solid var(--accent);outline-offset:2px" : "") + '"></span>'; }).join("");
   $("taskStars").textContent = totalStars(S.level) + M.stars;
@@ -131,7 +138,7 @@ function renderTask() {
   function openHelp() { let w = null; try { w = window.open(uniqueUrl(helpUrl), "_blank"); } catch (e) { } if (!w) note("Die Hilfe-Seite lässt sich hier nicht öffnen."); }
   setShow(t.show);
   const answer = String(t.answer);
-  const drawAnswers = list => { ans.innerHTML = list.map(a => '<button class="ans" data-v="' + a.v + '">' + a.html + '</button>').join(""); wire(); };
+  const drawAnswers = list => { ans.innerHTML = list.map(a => '<button class="ans" data-v="' + a.v + '"' + (a.e ? ' data-e="' + a.e + '"' : '') + '>' + a.html + '</button>').join(""); wire(); }; /* a.e = Fehlertyp dieser Antwort (optional, APP.errTypes) */
 
   function runHint() {
     const h = t.hint;
@@ -150,8 +157,8 @@ function renderTask() {
     renderDots(); burst(node);
     showFb("good", '<span class="fbicon">' + (t.again ? ICON.ok : ICON.star) + '</span><span class="grow">Richtig!' + (t.goodText ? " " + t.goodText : "") + '</span>');
   }
-  function bad(node, grey) {
-    tries++; M.err++; node.classList.add("shake"); setTimeout(() => node.classList.remove("shake"), 400);
+  function bad(node, grey, etype) {
+    tries++; M.err++; errRec(etype || (node && node.dataset && node.dataset.e) || "", t); node.classList.add("shake"); setTimeout(() => node.classList.remove("shake"), 400);
     if (grey) node.classList.add("wrong");
     if (!t.again) { const st = stat(S.level); if (tries === 1) st.hint++; if (tries === 2) { st.sol++; st.n++; } }
     if (tries < 2) { runHint(); return; }
@@ -169,7 +176,7 @@ function renderTask() {
     ans.querySelectorAll(".ans").forEach(btn => btn.onclick = () => {
       if (M.locked || ans.classList.contains("locked")) return;
       if (btn.dataset.v === answer) good(btn);
-      else bad(btn, ans.querySelectorAll(".ans").length > 2); /* bei zwei Antworten bleiben beide: sonst wäre der 2. Versuch geschenkt */
+      else bad(btn, ans.querySelectorAll(".ans").length > 2, btn.dataset.e); /* bei zwei Antworten bleiben beide: sonst wäre der 2. Versuch geschenkt */
     });
   }
   /* Bau-Aufgabe: t.build = { n, answer:[…], view(arr, {sel, solution}) -> HTML mit [data-slot],
@@ -196,12 +203,12 @@ function renderTask() {
     });
     $("bCheck").onclick = () => {
       if (busy() || !(B.cycle || arr.every(v => v !== ""))) return;
-      if (arr.join("|") === B.answer.join("|")) { drawBuild(); good($("bview")); } else bad($("bview"), false);
+      if (arr.join("|") === B.answer.join("|")) { drawBuild(); good($("bview")); } else bad($("bview"), false, B.errType ? B.errType(arr) : "");
     };
   }
   /* Eigene Aufgabenform: t.custom = { render(ctx), solution(ctx) }. render baut die Antwortfläche selbst
      und meldet ctx.good(node) bzw. ctx.bad(node). ctx.busy() = gerade gesperrt (Hilfe läuft / erledigt). */
-  const ctx = { task: t, show, answers: ans, setShow, waitHint, tapHint, good, bad: n => bad(n, false), busy: () => M.locked || ans.classList.contains("locked") };
+  const ctx = { task: t, show, answers: ans, setShow, waitHint, tapHint, good, bad: (n, e) => bad(n, false, e), busy: () => M.locked || ans.classList.contains("locked") };
   M.locked = false;
   if (t.build) drawBuild(); else if (t.custom) { ans.className = "answers custom " + (t.layout || ""); ans.innerHTML = ""; t.custom.render(ctx); } else drawAnswers(t.answers);
 }
@@ -241,7 +248,7 @@ function nextTask() {
   $("doneBadge").innerHTML = badgeSVG(M.mid, true); $("doneStars").textContent = M.stars + " / " + M.base;
   go("done"); confetti(140);
   /* optionaler Haken für Apps: perfect = alle Aufgaben im 1. Versuch */
-  if (APP.onMissionDone) APP.onMissionDone({ level: S.level, mid: M.mid, perfect: !M.err });
+  if (APP.onMissionDone) APP.onMissionDone({ level: S.level, mid: M.mid, perfect: !M.err, errs: M.errT });
 }
 
 /* ---------- Freischalt-Code eingeben ---------- */
