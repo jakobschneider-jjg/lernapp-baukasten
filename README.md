@@ -41,6 +41,8 @@ core/        gemeinsamer Code (nicht pro App ändern)
 apps/
   beispiel-formen/content.js   Beispiel-App „Formen-Profi“ = Vorlage
   rhythmus/content.js, app.css Rhythmus-Trainer (Tiernotation → Trommelraster, Mitspielen, „Das kann ich“-Karte)
+  textaufgaben/                 Textaufgaben-Trainer (Grundkurs Sachrechnen, Kreide-Stil, Vorlesen, Fehlertypen);
+                               content.js wird mit textaufgaben/zusammensetzen.py aus src/ erzeugt
 tools/build.py                 baut dist/<app>.html
 tests/                         Klicktests (Playwright), LearningView-Nachbau
 run_all.sh                     baut die Beispiel-App und führt alle Tests aus
@@ -142,6 +144,11 @@ Hilfen (`hint`):
 * **eigene Funktion** `hint: ctx => { … }` mit `ctx.setShow`, `ctx.drawAnswers`, `ctx.waitHint`, `ctx.tapHint`.
 
 Bei nur zwei Antworten wird eine falsche nicht ausgegraut (sonst wäre der 2. Versuch geschenkt).
+
+**Fehlertypen (optional):** `APP.errTypes = { R: "Rechenart", Z: "Zahl", … }` und je falscher Antwort ein Typ:
+Auswahl `{ v, html, e: "R" }`, Bau-Aufgabe `build.errType(arr)`, eigene Aufgabe `ctx.bad(node, "Z")`. Die App zählt sie je Stufe
+in `S.errs` (ohne Wiederholungen am Ende); die Klassenübersicht zeigt die Spalte „häufigster Fehler“, die Einzelansicht die
+Summe. `onMissionDone` bekommt zusätzlich `errs` (Zählung dieser Mission), z. B. für eine Übungsempfehlung.
 
 **Gebärdenvideo zur Frage:** `prompt: signVid("FRAGE_ECKEN", sign("ECKE")) + " ?"` – mit eingebettetem Video und
 eingeschaltetem Schalter das Video, sonst der Ersatz (zweites Argument). Funktioniert auch in `show`. Eigene Bildschirme
