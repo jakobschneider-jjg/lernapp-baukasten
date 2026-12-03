@@ -266,9 +266,9 @@ function zaehle(st) { const n = [0, 0, 0, 0]; WORTE.forEach(x => { const s = wsV
 
 
 /* ---------- Freischaltung der Pakete per Bild-Code (Tafel) ----------
-   Winter und Weihnachten sind offen (laufende Unterrichtsreihe zu Beginn der Erprobung). Neue Pakete: Code hier ergänzen. */
+   Winter, Weihnachten und Tiere sind offen (Stand zu Beginn der Erprobung). Neue Pakete: Code hier ergänzen. */
 const CODE_BILDER = ["stern", "herz", "fisch", "hut", "kerze", "auge"];
-const PAKET_CODE = { tiere: ["fisch", "stern", "herz"], familie: ["herz", "hut", "auge"], koerper: ["auge", "fisch", "kerze"], kleidung: ["hut", "kerze", "stern"] };
+const PAKET_CODE = { familie: ["herz", "hut", "auge"], koerper: ["auge", "fisch", "kerze"], kleidung: ["hut", "kerze", "stern"] };
 const PAKET_LOCKS = Object.fromEntries(Object.entries(PAKET_CODE).map(([id, code]) => [id, {
   label: "Paket " + PAKETE.find(p => paketId(p) === id), switchLabel: "Paket " + PAKETE.find(p => paketId(p) === id) + " öffnen", missions: [], code,
   keys: CODE_BILDER.map(k => ({ id: k, html: '<img class="codebild" src="' + bildURL(k) + '" alt="">' }))

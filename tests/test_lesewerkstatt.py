@@ -131,8 +131,8 @@ async def main():
         # Meine Wörter
         await fr.click("#map [data-go=start]")
         await fr.click('.extrabtn[data-x="meine"]')
-        c("Meine Wörter: nur offene Pakete (18 Karten)", await fr.evaluate("document.querySelectorAll('.mwk').length") == 18)
-        c("Meine Wörter: Weihnachten noch neu", await fr.evaluate("[...document.querySelectorAll('.mwk')].filter(e=>e.dataset.s==='0').length") == 10)
+        c("Meine Wörter: nur offene Pakete (30 Karten)", await fr.evaluate("document.querySelectorAll('.mwk').length") == 30)
+        c("Meine Wörter: Weihnachten und Tiere noch neu", await fr.evaluate("[...document.querySelectorAll('.mwk')].filter(e=>e.dataset.s==='0').length") == 22)
         await shot(pg, "07b_meine_woerter")
         await fr.evaluate("go('start')")
 
@@ -261,28 +261,28 @@ async def main():
 
         # Freischaltung der Pakete per Bild-Code
         await fr.evaluate("go('start')")
-        c("Winter und Weihnachten offen", await fr.evaluate("unlocked('winter') && unlocked('weihnachten')"))
-        c("Tiere, Familie, Körper, Kleidung gesperrt", await fr.evaluate("['tiere','familie','koerper','kleidung'].every(l => !unlocked(l))"))
-        c("gesperrtes Paket zeigt Schloss und Schlüssel", await fr.evaluate("document.querySelector('[data-l=tiere]').classList.contains('codewait')"))
+        c("Winter, Weihnachten, Tiere offen", await fr.evaluate("unlocked('winter') && unlocked('weihnachten') && unlocked('tiere')"))
+        c("Familie, Körper, Kleidung gesperrt", await fr.evaluate("['familie','koerper','kleidung'].every(l => !unlocked(l))"))
+        c("gesperrtes Paket zeigt Schloss und Schlüssel", await fr.evaluate("document.querySelector('[data-l=familie]').classList.contains('codewait')"))
         c("Wiederholen nur mit offenen Wörtern", await fr.evaluate("wiederholListe(30).every(PAKET_OFFEN)"))
         c("Buchstaben-Lege-Wörter nur aus offenen Paketen", await fr.evaluate("legeWoerter(10).every(PAKET_OFFEN)"))
-        await fr.click("[data-l=tiere]")
-        c("Code-Seite für Tiere", await screen(fr) == "code" and await fr.evaluate("$('codeTitle').textContent") == "Paket Tiere")
+        await fr.click("[data-l=familie]")
+        c("Code-Seite für Familie", await screen(fr) == "code" and await fr.evaluate("$('codeTitle').textContent") == "Paket Familie")
         await pg.wait_for_timeout(300); await shot(pg, "20_code")
         for k in ["herz", "herz", "herz"]:
             await fr.click('#codeKeys [data-k="%s"]' % k)
         await pg.wait_for_timeout(1100)
-        c("falscher Code öffnet nicht", not await fr.evaluate("unlocked('tiere')"))
-        for k in ["fisch", "stern", "herz"]:
+        c("falscher Code öffnet nicht", not await fr.evaluate("unlocked('familie')"))
+        for k in ["herz", "hut", "auge"]:
             await fr.click('#codeKeys [data-k="%s"]' % k)
         await pg.wait_for_timeout(900)
-        c("richtiger Code öffnet Tiere", await fr.evaluate("unlocked('tiere')"))
+        c("richtiger Code öffnet Familie", await fr.evaluate("unlocked('familie')"))
         await fr.evaluate("go('start')")
         await enter_pin(fr, CODE)
-        c("Lehrkraft: 4 Tafel-Codes", await fr.evaluate("document.querySelectorAll('#lockCodes .lcrow').length") == 4)
+        c("Lehrkraft: 3 Tafel-Codes", await fr.evaluate("document.querySelectorAll('#lockCodes .lcrow').length") == 3)
         await shot(pg, "21_codes_lehrkraft")
-        await fr.click("#swLock_familie")
-        c("Schalter öffnet Familie", await fr.evaluate("unlocked('familie')"))
+        await fr.click("#swLock_koerper")
+        c("Schalter öffnet Körper", await fr.evaluate("unlocked('koerper')"))
         await fr.click("#closeInfo")
         # Wortübersicht (Klassenübersicht) mit dem eigenen Lernstand als Testkind
         n = await fr.evaluate("""(() => { const d = document.createElement('div'); document.body.appendChild(d); d.id = 'wueTest';
