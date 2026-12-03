@@ -917,6 +917,7 @@ const faellig = w => w.s === 2 && HEUTE() - w.d >= 7;
 function wortErgebnis(t, res) {
   if (!t.wid) return;
   const w = ws(t.wid);
+  w.n = (w.n || 0) + 1; if (res === "h") w.h = (w.h || 0) + 1; if (res === "d") w.l = (w.l || 0) + 1;   /* für die Wortübersicht der Lehrkraft */
   if (res === "s") {
     w.c++; if (w.s < 1) w.s = 1;
     if (w.s === 1 && w.c >= 3) { w.s = 2; w.d = HEUTE(); }
@@ -929,8 +930,11 @@ function auswahl(ids, n) {
   const rang = id => { const w = ws(id); return (w.s <= 1 ? 0 : faellig(w) ? 2 : 4) + (lesbar(id) ? 0 : 1); };   /* lesbare Wörter (Buchstabenstand) leicht bevorzugt */
   return shuffle(ids).sort((a, b) => rang(a) - rang(b)).slice(0, n);
 }
+/* Pakete mit Bild-Code: nur freigeschaltete Pakete kommen in Wiederholen, Buchstaben und „Meine Wörter“ */
+const PAKET_OFFEN = id => unlocked(paketId(W[id].paket));
+const offeneWorte = () => WORTE.map(x => x.id).filter(PAKET_OFFEN);
 function wiederholListe(n) {
-  const alle = WORTE.map(x => x.id), geuebt = alle.filter(id => ws(id).s >= 1);
+  const alle = offeneWorte(), geuebt = alle.filter(id => ws(id).s >= 1);
   const rang = id => { const w = ws(id); return faellig(w) ? 0 : w.s === 1 ? 1 : 2; };
   let l = shuffle(geuebt).sort((a, b) => rang(a) - rang(b)).slice(0, n);
   if (l.length < n) l = l.concat(shuffle(alle.filter(id => !l.includes(id))).slice(0, n - l.length));
@@ -1017,7 +1021,7 @@ function tasksFor(level, mid) {
 
 /* ---------- Löwenzahn-Reihenfolge (Fibel der Klassen), Buchstabenstand, Fingeralphabet ---------- */
 const LZ = ["m", "a", "i", "o", "p", "t", "l", "h", "f", "u", "r", "n", "s", "e", "d", "k", "w", "ei", "ch", "g", "au", "b", "ie", "ng", "sch", "v", "z", "eu", "j", "ß", "dh", "tz", "ck", "ä", "ü", "ö", "sp/st", "pf", "qu", "c", "y", "x"];
-const LZ_NAME = g => g === "dh" ? "Dehnungs-h" : g === "sp/st" ? "Sp/St" : g.charAt(0).toUpperCase() + g.slice(1);
+const LZ_NAME = g => g === "dh" ? "Dehnungs-h" : g === "sp/st" ? "Sp/St" : g === "ß" ? "ß" : g.charAt(0).toUpperCase() + g.slice(1);
 const VOK = "aeiouäöü";
 function lzTeile(wort) {   /* Wort in Löwenzahn-Einheiten zerlegen (sch, ch, ei, au, ie, eu, ng, tz, ck, pf, qu, Sp/St am Anfang, Dehnungs-h) */
   const w = wort.toLowerCase(), out = []; let i = 0;
@@ -1068,8 +1072,8 @@ function faVid(wort) { return faTeile(wort).map(t => (BU_VID[t] || {}).vid || "?
 
 /* Wörter für die Lege-Aufgaben: nur Wörter, deren Buchstaben alle eingeführt sind */
 function legeWoerter(n) {
-  let ids = WORTE.map(x => x.id).filter(lesbar);
-  if (ids.length < 3) ids = WORTE.map(x => x.id).sort((a, b) => lesbarAb(wortVon(a)) - lesbarAb(wortVon(b))).slice(0, 6);
+  let ids = offeneWorte().filter(lesbar);
+  if (ids.length < 3) ids = offeneWorte().sort((a, b) => lesbarAb(wortVon(a)) - lesbarAb(wortVon(b))).slice(0, 6);
   return auswahl(ids, Math.min(n, ids.length));
 }
 function legeAufgabe(id) {   /* Bild + Gebärde → Wort aus Buchstaben legen */
@@ -1111,7 +1115,7 @@ function erkennenAufgaben(n) {   /* Handform → Buchstabe; neu eingeführte Buc
   const ziele = []; shuffle(topf).forEach(t => { if (ziele.length < n && !ziele.includes(t)) ziele.push(t); });
   return ziele.map(t => {
     const andere = shuffle(bekannt.filter(x => x !== t)).slice(0, 3);
-    const bsp = WORTE.find(x => faTeile(x.w)[0] === t);
+    const bsp = WORTE.find(x => PAKET_OFFEN(x.id) && faTeile(x.w)[0] === t) || WORTE.find(x => faTeile(x.w)[0] === t);
     return {
       prompt: symZeile("fa", "pfeil", "wort"), show: FA_BILD[t] ? '<img class="fagross" src="' + FA_BILD[t] + '" alt="">' : '<span class="fabx gross">?</span>', layout: "names",
       answers: shuffle([t].concat(andere)).map(x => ({ v: x, html: '<span class="wort">' + FA_NAME(x) + '</span>' })), answer: t,
@@ -1149,11 +1153,56 @@ function lexikon(el) {
 }
 function punkte(s) { let h = ""; for (let i = 1; i <= 3; i++) h += '<i class="' + (i <= s ? "an s" + s : "") + '"></i>'; return '<span class="wsp">' + h + '</span>'; }
 function meineWoerter(el) {
-  el.innerHTML = PAKETE.map(p => '<h3 class="mwkopf">' + p + '</h3><div class="mw">' + woerterVon(paketId(p)).map(id => {
+  el.innerHTML = PAKETE.filter(p => unlocked(paketId(p))).map(p => '<h3 class="mwkopf">' + p + '</h3><div class="mw">' + woerterVon(paketId(p)).map(id => {
     const s = ws(id).s; return '<div class="mwk' + (s ? "" : " neu") + '" data-w="' + id + '" data-s="' + s + '">' + bildImg(id) + '<b>' + wortVon(id) + '</b>' + punkte(s) + '</div>';
   }).join("") + '</div>').join("") + '<p class="mwleg">' + punkte(1) + ' geübt ' + punkte(2) + ' sicher ' + punkte(3) + ' gefestigt</p>';
 }
 function zaehle(st) { const n = [0, 0, 0, 0]; WORTE.forEach(x => { const s = wsVon(st, x.id).s; n[s >= 0 && s <= 3 ? s : 0]++; }); return n; }
+
+
+/* ---------- Freischaltung der Pakete per Bild-Code (Tafel) ----------
+   Winter und Weihnachten sind offen (laufende Unterrichtsreihe zu Beginn der Erprobung). Neue Pakete: Code hier ergänzen. */
+const CODE_BILDER = ["stern", "herz", "fisch", "hut", "kerze", "auge"];
+const PAKET_CODE = { tiere: ["fisch", "stern", "herz"], familie: ["herz", "hut", "auge"], koerper: ["auge", "fisch", "kerze"], kleidung: ["hut", "kerze", "stern"] };
+const PAKET_LOCKS = Object.fromEntries(Object.entries(PAKET_CODE).map(([id, code]) => [id, {
+  label: "Paket " + PAKETE.find(p => paketId(p) === id), switchLabel: "Paket " + PAKETE.find(p => paketId(p) === id) + " öffnen", missions: [], code,
+  keys: CODE_BILDER.map(k => ({ id: k, html: '<img class="codebild" src="' + bildURL(k) + '" alt="">' }))
+}]));
+
+/* ---------- Wortübersicht für die Lehrkraft (Klassenübersicht in LearningView) ---------- */
+const WS_NAME = ["neu", "geübt", "sicher", "gefestigt"];
+function wortUebersicht(box, rows) {
+  const kinder = rows.map(r => { let st = null; try { st = r.data ? JSON.parse(r.data) : null; } catch (e) { } return { name: String(r.name || "").trim() || "?", st: st && typeof st === "object" ? st : null }; })
+    .filter(k => k.st).sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+  const wrap = mk("div", "wue"); box.appendChild(wrap);
+  /* Problemwörter: meiste Hilfen + Lösungen in der Klasse */
+  const summe = id => kinder.reduce((a, k) => { const w = wsVon(k.st, id); return { n: a.n + (w.n || 0), h: a.h + (w.h || 0), l: a.l + (w.l || 0) }; }, { n: 0, h: 0, l: 0 });
+  const prob = WORTE.map(x => Object.assign({ id: x.id }, summe(x.id))).filter(x => x.h + x.l > 0).sort((a, b) => (b.h + 2 * b.l) - (a.h + 2 * a.l)).slice(0, 8);
+  wrap.appendChild(mk("h3", null, "Problemwörter (Hilfe oder Lösung gebraucht, alle Kinder zusammen)"));
+  if (!prob.length) wrap.appendChild(mk("p", "wuehint", kinder.length ? "Noch keine: bisher wurde kein Wort mit Hilfe oder Lösung bearbeitet." : "Noch keine Daten."));
+  else { const ul = mk("div", "wueprob"); prob.forEach(x => ul.appendChild(mk("span", "wuechip", wortVon(x.id) + ": " + x.h + "× Hilfe, " + x.l + "× Lösung (" + x.n + " Aufgaben)"))); wrap.appendChild(ul); }
+  /* Tabelle Wörter × Kinder */
+  const det = mk("details", "wuedet"); det.appendChild(mk("summary", null, "Wortübersicht: jedes Wort für jedes Kind (antippen zum Öffnen)")); wrap.appendChild(det);
+  const leg = mk("p", "wueleg"); WS_NAME.forEach((n, i) => { const d = mk("span", "wd s" + i); leg.appendChild(d); leg.appendChild(document.createTextNode(" " + n + "  ")); });
+  leg.appendChild(document.createTextNode("· Zahl unten = wie oft Hilfe (H) oder Lösung (L)")); det.appendChild(leg);
+  const sc = mk("div", "wuescroll"), tb = mk("table", "wuetab"); sc.appendChild(tb); det.appendChild(sc);
+  const kopf = mk("tr"); kopf.appendChild(mk("th", null, "Wort")); kinder.forEach(k => kopf.appendChild(mk("th", "wuek", k.name))); kopf.appendChild(mk("th", null, "Klasse")); tb.appendChild(kopf);
+  PAKETE.forEach(p => {
+    const pr = mk("tr", "wuepak"); const pc = mk("td", null, p); pc.colSpan = kinder.length + 2; pr.appendChild(pc); tb.appendChild(pr);
+    woerterVon(paketId(p)).forEach(id => {
+      const tr = mk("tr"); tr.appendChild(mk("td", "wuew", wortVon(id)));
+      kinder.forEach(k => {
+        const w = wsVon(k.st, id), td = mk("td", "wuec"); td.title = WS_NAME[w.s || 0];
+        td.appendChild(mk("span", "wd s" + (w.s || 0)));
+        if (w.h || w.l) td.appendChild(mk("small", null, (w.h ? "H" + w.h : "") + (w.l ? " L" + w.l : "")));
+        tr.appendChild(td);
+      });
+      const x = summe(id), sum = mk("td", "wuec"); sum.textContent = x.n ? (x.h + x.l) + "/" + x.n : "–"; sum.title = "Hilfe + Lösung / Aufgaben"; tr.appendChild(sum);
+      tb.appendChild(tr);
+    });
+  });
+}
 
 const APP = {
   id: "lesewerkstatt",
@@ -1165,7 +1214,7 @@ const APP = {
   parallel: true,
   errorFlow: "stufen", errorWait: 5000, waitText: "Schau noch einmal genau.",
   hero: () => '<div class="herorow">' + ["schneemann", "stern", "katze"].map(bildImg).join("") + '</div>',
-  levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["zeigen", "finden", "lesen"] }))
+  levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, lock: PAKET_CODE[paketId(p)] ? paketId(p) : undefined, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["zeigen", "finden", "lesen"] }))
     .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "legen", "haende"] }])
     .concat([{ id: "wdh", marks: "", label: "Wiederholen", icons: () => '<span class="lvbild">' + SYM.kreis + '</span>', missions: ["mix"] }]),
   missions: {
@@ -1187,6 +1236,8 @@ const APP = {
     }
   },
   keepOnReset: ["bstand"],
+  locks: PAKET_LOCKS,
+  classExtra: wortUebersicht,
   buildTasks: tasksFor,
   onTaskResult: wortErgebnis,
   score: st => { const n = zaehle(st); return (n[1] + 2 * n[2] + 3 * n[3]) / (3 * WORTE.length); },

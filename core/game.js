@@ -27,9 +27,11 @@ function need(l) { return Math.ceil(levelTotal(l) * (APP.unlockShare || 0.7)); }
 /* Stufe mit Code-Sperre (levels[i].lock = Schlüssel aus APP.locks): öffnet sich erst, wenn Sterne UND Code da sind */
 function levelCodeOk(l) { const L = levelDef(l); return !L || !L.lock || !!S.locksOpen[L.lock]; }
 function starsOk(l) { const o = ORDER(), i = o.indexOf(l); if (i <= 0) return true; const prev = o[i - 1]; return unlocked(prev) && totalStars(prev) >= need(prev); }
-function codeWaiting(l) { return !unlocked(l) && starsOk(l) && !levelCodeOk(l); }
+function codeWaiting(l) { return !unlocked(l) && (APP.parallel || starsOk(l)) && !levelCodeOk(l); }
 function unlocked(l) {
-  const o = ORDER(), i = o.indexOf(l); if (i <= 0 || S.unlockAll || APP.parallel) return true; /* APP.parallel: Stufen sind Niveaus nebeneinander, keine Sperre */
+  const o = ORDER(), i = o.indexOf(l); if (S.unlockAll) return true;
+  if (APP.parallel) return levelCodeOk(l);   /* APP.parallel: Stufen nebeneinander, keine Sterne-Sperre; eine Bild-Code-Sperre (levels[i].lock) gilt aber */
+  if (i <= 0) return true;
   if (S.opened[l]) return true;
   const ok = starsOk(l) && levelCodeOk(l);
   if (ok) { S.opened[l] = true; save(); } return ok;

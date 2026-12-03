@@ -117,7 +117,7 @@ const APP = {
 
 Haken für Apps mit eigenem Aufbau (alle optional, Beispiel: `apps/weihnachten-im-stall`):
 
-* `parallel: true` – Stufen sind Niveaus nebeneinander (keine Sterne-Sperre zwischen den Stufen).
+* `parallel: true` – Stufen sind Niveaus nebeneinander (keine Sterne-Sperre zwischen den Stufen). Eine Bild-Code-Sperre `levels[i].lock` gilt trotzdem (z. B. Wortpakete erst nach Einführung im Unterricht freischalten, Lesewerkstatt 12/2026).
 * `renderStart(el)` – eigene Startseite (z. B. Kalender) statt der Stufen-Knöpfe.
 * `route(id)` / `onScreen(id)` – Bildschirmwechsel umleiten (z. B. `"map"` auf einen eigenen Bildschirm) und eigene Bildschirme zeichnen.
 * `score(S)` – eigener Kachel-Wert (0–1); `reached(S)` – eigener Text in der Spalte „Stand“ der Klassenübersicht.
