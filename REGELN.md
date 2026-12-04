@@ -80,6 +80,24 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     (youtube-nocookie.com) nur für öffentliche Seiten wie GitHub Pages; dort die Schleife selbst steuern statt mit
     `loop=1&playlist=…` (ein Video meldete beim Neustart fälschlich „privat“).
 
+15. **Zeichenstil „Bilderbuch-Kreide“** (Wahl Jakob, 04.12.2026): Personen und Tiere in neuen Apps mit `frei/personen.js`
+    und `frei/tiere.js` zeichnen (Wachsmalkreide, realistische Proportionen, Arme mit Händen, Gesicht mit Augen-Glanzpunkt;
+    Details in `frei/LIESMICH.md`). Präzise Darstellungen (Geometrie, Zählen, Messen) bleiben ohne Kreide-Wackelei.
+    Bestehende Apps müssen nicht neu gebaut werden.
+16. **Vorlesen mit guter Stimme, nicht mit der iPad-Stimme** (Erfahrung Jakob, Dez. 2026): Die Browserstimme
+    (`speechSynthesis`) klingt auf dem iPad zu schlecht für Vorlesetexte. Vorgelesene Texte möglichst mit einer guten
+    KI-Stimme erzeugen (z. B. ElevenLabs) oder selbst einsprechen und als Aufnahme einbetten; die iPad-Stimme nur noch als
+    Rückfall, solange eine Aufnahme fehlt, und für sehr kurze Einzelwörter.
+    * Text für die Aufnahme liefern: je Abschnitt (z. B. Tür und Lesestufe) ein Block, zwischen den Sätzen `[long pause]`
+      (ElevenLabs-Pausenmarke), Wortlisten mit Punkt nach jedem Wort; Zahlen ausschreiben; Dateiname fest vorgeben
+      (z. B. `tuer05_stufe3.mp3`).
+    * Einbauen mit `tools/aufnahmen.py`: wandelt in MP3 64 kbit/s mono und findet die Satzgrenzen über die Sprechpausen
+      (ffmpeg `silencedetect`, die n−1 längsten Pausen), damit die App den gelesenen Satz markieren kann.
+      Zeiten auf Plausibilität prüfen (Länge je Satz passt zur Textlänge).
+    * Aufnahmen nie ins Repository; nur über lokale Dateien in die Klassen-Fassung (Stimmrechte, Dateigröße).
+      Für die Weitergabe-Fassung klären, ob die Nutzungsbedingungen der Stimme das erlauben.
+    * Alles muss weiterhin auch ohne Ton verständlich sein (Regel 10).
+
 ## Offene Fragen (bitte bei Gelegenheit testen)
 
 * ~~Bleiben Lernstände erhalten, wenn an derselben LearningView-Aufgabe eine neue HTML-Version angehängt wird?~~

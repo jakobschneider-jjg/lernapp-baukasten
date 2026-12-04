@@ -43,7 +43,11 @@ apps/
   rhythmus/content.js, app.css Rhythmus-Trainer (Tiernotation → Trommelraster, Mitspielen, „Das kann ich“-Karte)
   textaufgaben/                 Textaufgaben-Trainer (Grundkurs Sachrechnen, Kreide-Stil, Vorlesen, Fehlertypen);
                                content.js wird mit textaufgaben/zusammensetzen.py aus src/ erzeugt
+  weihnachten-im-stall/          Adventskalender (16 Türen, 4 Lesestufen, eingebetteter Escape Room)
+frei/                          Apps ohne Kern und gemeinsame Kreide-Zeichnungen (kreide.js; Personen und Tiere im
+                               Stil „Bilderbuch-Kreide“: personen.js, tiere.js – Standard für neue Zeichnungen)
 tools/build.py                 baut dist/<app>.html
+tools/aufnahmen.py             bettet Vorlese-Aufnahmen (KI-Stimme oder selbst eingesprochen) mit Satzzeiten ein
 tests/                         Klicktests (Playwright), LearningView-Nachbau
 run_all.sh                     baut die Beispiel-App und führt alle Tests aus
 REGELN.md                      Gestaltungs- und Technikregeln

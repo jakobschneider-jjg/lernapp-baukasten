@@ -2,6 +2,8 @@
    Kreide-Zeichnungen (gemeinsam für Kalender-App und Escape Room)
    Stil: Kinderzeichnung mit Wachsmalkreide. Gezeichnet mit rough.js (MIT, © Preet Shihn).
    Alle Figuren sind eigene Zeichnungen. Koordinaten: x,y = Fußpunkt (Mitte unten), k = Maßstab.
+   Personen und Tiere: Standard ist der Stil „Bilderbuch-Kreide“ (personen.js, tiere.js, 04.12.2026).
+   Beide Dateien immer direkt nach dieser einbinden; die einfachen Figuren hier sind nur noch Rückfall.
    ========================================================================== */
 /* Wachsmalkreide-Farben */
 const C = {
