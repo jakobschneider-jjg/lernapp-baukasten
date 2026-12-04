@@ -94,8 +94,13 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     * Einbauen mit `tools/aufnahmen.py`: wandelt in MP3 64 kbit/s mono und findet die Satzgrenzen über die Sprechpausen
       (ffmpeg `silencedetect`, die n−1 längsten Pausen), damit die App den gelesenen Satz markieren kann.
       Zeiten auf Plausibilität prüfen (Länge je Satz passt zur Textlänge).
-    * Aufnahmen nie ins Repository; nur über lokale Dateien in die Klassen-Fassung (Stimmrechte, Dateigröße).
-      Für die Weitergabe-Fassung klären, ob die Nutzungsbedingungen der Stimme das erlauben.
+    * Aufnahmen nie ins Repository (Dateigröße, Stimm-Nutzungsbedingungen); nur über lokale Dateien beim Bauen anhängen.
+    * **ElevenLabs mit kostenlosem Konto** (Jakob, Stand 12/2026; Hilfe-Seite „Can I publish the content I generate on the
+      platform?“): nur nicht kommerziell, bei jeder Veröffentlichung Namensnennung. Kostenlose Weitergabe an Kolleg*innen
+      für den Unterricht (Padlet, GitHub) ist damit möglich – Aufnahmen dürfen in **beide** Fassungen. In jeder Fassung mit
+      Aufnahmen im Info-Bereich „Vorlesestimme: elevenlabs.io“ ergänzen (z. B. `APP.credit += …` direkt nach den Aufnahmen).
+      Keine kommerzielle Nutzung (kein Verkauf, kein Angebot auf Verkaufsplattformen). Bei einem Wechsel auf ein bezahltes
+      Konto gelten andere Bedingungen.
     * Alles muss weiterhin auch ohne Ton verständlich sein (Regel 10).
 
 ## Offene Fragen (bitte bei Gelegenheit testen)
