@@ -141,6 +141,11 @@ async def teil1():
         else:
             ck('Weitergabe-Fassung: kein Video-Knopf', await pg.locator('#btnDgs').count() == 0)
         await pg.click('#tuerZurueck')
+        if await pg.evaluate("typeof AUFNAHME !== 'undefined' && !!AUFNAHME['5_' + stufeNr(lvl())]"):   # eigene Vorlese-Aufnahme (Klassen-Fassung)
+            await pg.click('.ktuer[data-n="5"]'); await pg.click('#btnTon'); await pg.wait_for_timeout(700)
+            ck('Tür 5: Vorlesen spielt die eigene Aufnahme, Satz leuchtet', await pg.evaluate("!!AUF && AUF.el.currentTime > 0") and await pg.locator('#tuerBody .liest').count() == 1)
+            await pg.click('#btnTon'); ck('Vorlesen stoppt', await pg.evaluate("!AUF") and await pg.locator('#tuerBody .liest').count() == 0)
+            await pg.click('#tuerZurueck')
         await pg.click('.ktuer[data-n="4"]'); ck('Tür 4 (Wiederholung) ohne Video-Knopf', await pg.locator('#btnDgs').count() == 0); await pg.click('#tuerZurueck')
         # Neuladen: Stand bleibt
         await pg.reload(); await pg.wait_for_timeout(300)
