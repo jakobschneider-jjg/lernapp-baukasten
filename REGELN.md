@@ -103,6 +103,42 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
       Konto gelten andere Bedingungen.
     * Alles muss weiterhin auch ohne Ton verständlich sein (Regel 10).
 
+## Sicherheit und Datenschutz
+
+Eingeführt Dez. 2026 (Anlass: heise-Podcast „KI-Update“ zu vibegecodeten Apps; Veracode GenAI Code Security Report
+2025/2026: KI-Code ist meist lauffähig, wählt aber oft die unsichere Variante; LearningView-Schnittstelle
+<https://learningview.org/embed-api.php>). `tools/build.py` prüft die Regeln 1–3 bei jedem Bau automatisch.
+
+1. **Nichts von fremden Servern laden.** Keine CDNs, Google Fonts, Analyse-Dienste, externen Bilder, Videos oder Skripte –
+   jedes Nachladen überträgt die IP-Adresse des Kindes an Dritte. Schriften, Bibliotheken, Bilder und Videos einbetten.
+   `build.py` bricht sonst ab. `--extern-ok` nur für öffentliche Seiten (z. B. youtube-nocookie auf GitHub Pages);
+   dann den Dienst in der Datenschutzerklärung der Seite nennen. Links zum Anklicken sind erlaubt.
+2. **Nichts wegsenden.** Kein `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`. Daten gehen nur über LearningView
+   (`postMessage` an `https://learningview.org`). `postMessage` an `"*"` nur an einen eigenen eingebetteten Rahmen
+   (`srcdoc`); der Empfänger prüft `e.source` (`build.py` warnt).
+3. **Keine Zugangsschlüssel in Dateien.** API-Schlüssel (KI-Stimme, KI-Chat, Datenbank), Tokens und Passwörter sind in einer
+   HTML-Datei für jede Person lesbar. Dienste mit Schlüssel (z. B. ElevenLabs) nur beim Bauen auf dem eigenen Rechner nutzen
+   und das Ergebnis einbetten. Der Lehrkraft-Code steht ebenfalls im Quelltext: Er schützt die Bedienung, keine Daten.
+4. **Die App funktioniert ohne jede Schülerinformation.** Gespeichert werden nur Lerndaten (Technik, Regel 7).
+   Keine Eingabefelder für Namen, Freitexte, Fotos oder Tonaufnahmen der Kinder. Namen aus der Klassenansicht nur anzeigen
+   (`textContent`), nie speichern oder weitergeben.
+5. **Eigener Browser-Speicher nur als Notlösung** außerhalb von LearningView (dort kann er in der Sandbox fehlschlagen):
+   Schlüssel immer `"lernapp-" + APP.id` – alle Apps unter einer Adresse (GitHub Pages, Schul-Webspace) teilen sich
+   den Speicher. Nur Lerndaten; an geteilte iPads denken (das nächste Kind sieht den Stand). `build.py` warnt, wenn
+   `content.js` den Speicher selbst nutzt.
+6. **Fremde Inhalte nie als HTML.** Alles, was nicht aus `content.js` stammt (Namen, geladener Zustand, URL-Parameter),
+   per `textContent` ausgeben; geladenen Zustand auf Typen prüfen (`applyState`).
+7. **Beim Bauen mit dem Chatbot keine echten Schülerdaten** (Namen, Förderdiagnosen, Lernstände, Fotos) in Prompts oder
+   Dateien geben – mit erfundenen Beispielen arbeiten. Namensgebärden nur lokal (Didaktik, Regel 8).
+8. **KI-Code gegenprüfen.** Vor der Weitergabe: `build.py` (Sicherheitsprüfung), `tests/test_learningview.py`
+   (fremde Nachrichten, HTML in Namen). Bei neuen Kernfunktionen zusätzlich eine unabhängige Prüfung in einer neuen
+   KI-Sitzung: „Prüfe auf Datenabfluss, externe Quellen, Schlüssel und innerHTML mit fremden Daten.“
+9. **Keine Server, Datenbanken oder Logins** in Baukasten-Apps. Wird so etwas nötig, nicht per Vibe Coding bauen,
+   sondern mit Fachleuten, Schulträger und Datenschutzbeauftragten klären.
+10. **Veröffentlichen** (GitHub Pages, Schul-Webspace) nur als Weitergabe-Fassung ohne lizenzierte Bilder (Technik, Regel 12).
+    Die Seite braucht Impressum und Datenschutzhinweis; der Hoster protokolliert IP-Adressen (Schulträger:
+    Auftragsverarbeitung klären). Schnelltest im Browser: Entwicklertools → Netzwerk – nur die eigene Adresse darf auftauchen.
+
 ## Offene Fragen (bitte bei Gelegenheit testen)
 
 * ~~Bleiben Lernstände erhalten, wenn an derselben LearningView-Aufgabe eine neue HTML-Version angehängt wird?~~
