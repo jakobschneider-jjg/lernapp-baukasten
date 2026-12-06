@@ -74,7 +74,11 @@ python3 tests/test_learningview.py dist/meine-app.html                  # 4. pr�
   Fehlt ein Video, erscheint der Ersatz.
 * `--no-signs` – Gebärdenfelder ganz weglassen (keine Platzhalter). Für eine **Fassung zum Weitergeben**, die keine
   lizenzierten Bilder enthalten darf.
+* `--extern-ok` – externe Quellen (z. B. YouTube) nur melden statt abbrechen. Nur für öffentliche Seiten, nie für LearningView.
 * Ergebnis: `dist/<id>.html` (Ordner `dist/` wird nicht eingecheckt).
+* **Sicherheitsprüfung** bei jedem Bau: bricht ab, wenn die Datei etwas von fremden Servern lädt (CDN, Google Fonts,
+  externe Bilder), Daten wegsendet (`fetch`, `WebSocket`, `sendBeacon` …) oder einen Zugangsschlüssel enthält; warnt bei
+  eigenem Browser-Speicher und `postMessage` an `"*"`. Regeln: REGELN.md, „Sicherheit und Datenschutz“.
 
 **Zwei Fassungen einer App** (Beispiel Rhythmus-Trainer):
 
@@ -193,7 +197,9 @@ aus dem Elternfenster an und schreibt Namen aus LearningView nur als Text (nie a
   **gebaerdenlernen.de** (einzelne gebärdete Wörter) steht laut Jakob unter **CC BY-NC-SA** (Version und gewünschte
   Namensnennung auf der Seite prüfen): Quelle in `APP.videoCredit` nennen, nicht kommerziell, eine veränderte (verkleinerte,
   geschnittene) Fassung unter derselben Lizenz weitergeben. Auch diese Videos nicht ins Repository – die gebaute Datei ist der Ort.
-* Lehrkraft-Codes nie einchecken.
+* Lehrkraft-Codes nie einchecken. Keine Zugangsschlüssel (API, Datenbank) in Apps – alles in der HTML-Datei ist lesbar.
+* Die Apps laden nichts nach und senden nichts außer an LearningView (geprüft von `build.py`). Keine echten Schülerdaten
+  in Prompts beim Bauen. Details: REGELN.md, „Sicherheit und Datenschutz“.
 * Code: MIT-Lizenz (siehe `LICENSE`).
 
 ## Tests

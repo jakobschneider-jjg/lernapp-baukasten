@@ -16,7 +16,10 @@ Aufruf:
            640 × 360 ohne Ton (ffmpeg). Nie ins Repository (Personen im Bild, Lizenzen).
   --no-signs  Gebärdenfelder ganz weglassen (Fassung zum Weitergeben ohne lizenzierte Gebärdenbilder)
 
-Prüfungen: alle Platzhalter ersetzt, Syntaxprüfung mit node --check, fehlende Gebärden werden gemeldet.
+  --extern-ok  externe Quellen nur melden statt abbrechen (nur für öffentliche Seiten, nie für LearningView)
+
+Prüfungen: alle Platzhalter ersetzt, Syntaxprüfung mit node --check, fehlende Gebärden werden gemeldet,
+Sicherheitsprüfung (nichts von fremden Servern laden, nichts wegsenden, keine Zugangsschlüssel; REGELN.md).
 """
 import argparse, base64, io, json, os, re, secrets, subprocess, sys, tempfile
 
@@ -84,6 +87,61 @@ def video_data(path):
         return "data:video/mp4;base64," + base64.b64encode(open(o, "rb").read()).decode()
 
 
+_Q = r"""\\?["']?"""  # Anführungszeichen, auch maskiert in JS-Zeichenketten
+EXTERN = [  # (Muster, Beschreibung): lädt etwas von fremden Servern nach oder sendet Daten weg
+    (r"<(?:script|iframe|img|audio|video|source|track|embed|object|link)\b[^>]*?\b(?:src|href|data|srcset|poster)\s*=\s*" + _Q + r"(?:https?:)?//",
+     "Element lädt eine fremde Adresse"),
+    (r"url\(\s*" + _Q + r"(?:https?:)?//", "CSS url() mit fremder Adresse"),
+    (r"@import\b", "CSS @import"),
+    (r"\.(?:src|href)\s*=\s*" + _Q + r"(?:https?:)?//", "Quelle per Skript auf fremde Adresse gesetzt"),
+    (r"\bfetch\s*\(", "fetch()"),
+    (r"\bnew\s+(?:XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\b", "Netzwerk-/Worker-Verbindung"),
+    (r"\b(?:sendBeacon|importScripts)\s*\(", "sendBeacon/importScripts"),
+]
+# postMessage an '*' ist nur für einen eigenen eingebetteten Rahmen (srcdoc) vertretbar: dann prüft der Empfänger e.source.
+STERN_PM = r"postMessage\([^;]{0,200}?,\s*" + _Q + r"\*" + _Q + r"\s*\)"
+GEHEIM = [  # typische Zugangsschlüssel: haben in einer HTML-Datei nichts zu suchen (jeder kann sie lesen)
+    (r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,}", "API-Schlüssel (sk-…)"),
+    (r"\bAIza[0-9A-Za-z_-]{35}\b", "Google-API-Schlüssel"),
+    (r"\b(?:ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{20,}", "GitHub-Token"),
+    (r"xi-api-key|service_role|SUPABASE_[A-Z_]*KEY", "Dienst-Schlüssel (ElevenLabs/Supabase)"),
+    (r"\beyJhbGciOi[A-Za-z0-9_-]{10,}", "Token (JWT)"),
+    (r"-----BEGIN [A-Z ]*PRIVATE KEY-----", "privater Schlüssel"),
+]
+
+
+def sicherheitspruefung(html, content, extern_ok=False):
+    """Regeln „Sicherheit und Datenschutz“ (REGELN.md): nichts nachladen, nichts wegsenden, keine Schlüssel.
+    Bricht bei Fehlern ab; --extern-ok macht aus Nachlade-Fehlern Warnungen (nur für öffentliche Seiten, nie für LearningView)."""
+    t = re.sub(r"data:[a-z0-9/+.-]+;base64,[A-Za-z0-9+/=]+", "data:", html)  # eingebettete Daten überspringen
+    fehler, warn = [], []
+    for pat, was in EXTERN:
+        for m in re.finditer(pat, t, flags=re.I):
+            (warn if extern_ok else fehler).append("%s: …%s…" % (was, t[max(0, m.start() - 40):m.end() + 40].replace("\n", " ")))
+    if re.search(STERN_PM, t):
+        warn.append("postMessage an '*': nur für einen eigenen eingebetteten Rahmen (srcdoc) mit Prüfung von e.source beim "
+                    "Empfänger, nur Lerndaten senden. An LearningView immer mit https://learningview.org.")
+    for pat, was in GEHEIM:
+        if re.search(pat, t):
+            fehler.append(was + " in der Datei gefunden")
+    c = re.sub(r"/\*.*?\*/", "", content, flags=re.S)
+    if re.search(r"\b(?:localStorage|sessionStorage)\b", c):
+        warn.append("content.js nutzt localStorage/sessionStorage selbst: Schlüssel mit \"lernapp-\" + APP.id beginnen, "
+                    "nur Lerndaten speichern (geteilte iPads, gemeinsame Domain).")
+    if re.search(r"\b(?:getClassStudents|getSelectedStudent)\b|\.(?:name|surname)\b[^;\n]{0,60}innerHTML", c):
+        warn.append("content.js verarbeitet Namen aus LearningView: nur per textContent ausgeben, nie speichern.")
+    hosts = sorted(set(h.lower() for h in re.findall(r"https?://([A-Za-z0-9.-]+\.[A-Za-z]{2,})", t))
+                   - {"www.w3.org", "learningview.org"})
+    for w in warn:
+        print("Warnung (Sicherheit):", w)
+    if hosts:
+        print("Hinweis: Adressen in der Datei (erlaubt nur als Link oder Quellenangabe):", ", ".join(hosts))
+    if fehler:
+        sys.exit("Sicherheitsprüfung nicht bestanden (REGELN.md, „Sicherheit und Datenschutz“):\n  - "
+                 + "\n  - ".join(fehler[:12]) + ("\n  … und %d weitere" % (len(fehler) - 12) if len(fehler) > 12 else ""))
+    print("Sicherheitsprüfung: bestanden" + (" (externe Quellen erlaubt: --extern-ok)" if extern_ok and warn else ""))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("app", help="Ordner der App, z. B. apps/beispiel-formen")
@@ -93,6 +151,7 @@ def main():
     ap.add_argument("--images", help="lokaler Ordner mit lizenzierten App-Bildern (NAME.png), eingebettet für imgSrc('NAME')")
     ap.add_argument("--videos", help="lokaler Ordner mit Gebärdenvideos (NAME.mp4/.mov), eingebettet für signVid('NAME') – verkleinert auf 640×360, ohne Ton")
     ap.add_argument("--no-signs", action="store_true", help="Gebärdenfelder ganz weglassen (z. B. Fassung zum Weitergeben)")
+    ap.add_argument("--extern-ok", action="store_true", help="externe Quellen (z. B. YouTube) nur warnen statt abbrechen – nur für öffentliche Seiten, nie für LearningView")
     a = ap.parse_args()
 
     app_dir = os.path.abspath(a.app)
@@ -175,6 +234,8 @@ def main():
         print("Warnung: node nicht gefunden – Syntaxprüfung übersprungen.")
     finally:
         os.unlink(tmp)
+
+    sicherheitspruefung(html, content, a.extern_ok)
 
     out = a.out or os.path.join(ROOT, "dist", app_id + ".html")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
