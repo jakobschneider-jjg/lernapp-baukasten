@@ -314,13 +314,15 @@ const APP = {
   title: "Lesewerkstatt",
   subtitle: "Gebärde · Bild · Wort",
   credit: "mit KI erstellt · geprüft: J. Schneider · Prototyp, Nov. 2026 · Zeichnungen: eigene (rough.js, MIT) · Schrift: Andika (SIL OFL)",
-  videoCredit: "Gebärden- und Fingeralphabet-Videos: Henrike Maria Falke, gebaerdenlernen.de, CC BY-NC-SA 3.0 DE (geschnitten, verkleinert, ohne Ton)",
+  videoCredit: "Gebärden- und Fingeralphabet-Videos: Henrike Maria Bartsch, gebaerdenlernen.de, CC BY-NC-SA 3.0 DE (geschnitten, verkleinert, ohne Ton)",
   crownLabel: "Lese-Profi",
   parallel: true,
-  errorFlow: "stufen", errorWait: 5000, waitText: "Schau noch einmal genau.",
+  errorFlow: "stufen",
+  sterne3: true,   /* Erprobung Dez. 2026: Sterne wie in der Einmaleins-Expedition (Kinder kennen es) */
+  errorWait: 5000, waitText: "Schau noch einmal genau.",
   hero: () => '<div class="herorow">' + ["schneemann", "stern", "katze"].map(bildImg).join("") + '</div>',
   levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, lock: PAKET_CODE[paketId(p)] ? paketId(p) : undefined, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["zeigen", "finden", "lesen"] }))
-    .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "legen", "haende"] }])
+    .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "haende", "legen"] }])
     .concat([{ id: "wdh", marks: "", label: "Wiederholen", icons: () => '<span class="lvbild">' + SYM.kreis + '</span>', missions: ["mix"] }]),
   missions: {
     zeigen: { name: "Gebärde → Bild", icon: () => ikon("hand", "bild") },

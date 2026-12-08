@@ -96,8 +96,12 @@ async def main():
         c("alle 8 Winterwörter geübt", await fr.evaluate("WORTE.filter(x=>x.paket==='Winter').every(x=>S.ws[x.id]&&S.ws[x.id].s===1)"), await fr.evaluate("S.ws"))
         st = await fr.evaluate("S.stats.winter")
         c("Statistik: 2 Hilfen, 1 Lösung", st["hint"] == 2 and st["sol"] == 1, st)
+        c("Drei-Sterne-Regel: 6/8 = 75 % → 2 Sterne", await fr.evaluate("document.querySelectorAll('#done3 .s3 b.on').length") == 2)
+        c("Drei-Sterne-Regel: Grenzen", await fr.evaluate("[sterne3(8,8), sterne3(7,8), sterne3(6,8), sterne3(5,8), sterne3(6,6), sterne3(5,6)].join()") == "3,2,2,1,3,2")
         await shot(pg, "06_fertig")
         await fr.click("#doneNext")
+        c("Missionskachel zeigt 2 von 3 Sternen", await fr.evaluate("document.querySelectorAll('[data-m=lesen] .s3 b.on').length") == 2)
+        c("Stufensumme zählt Missionssterne", await fr.evaluate("totalStars('winter')") == 2 and await fr.evaluate("levelTotalAll('winter')") == 9)
 
         # übrige Missionen ohne Fehler; dann Stufe 1 frei
         for mid in ["zeigen", "finden"]:
@@ -177,6 +181,7 @@ async def main():
         lesbar = await fr.evaluate("WORTE.filter(x=>lesbar(x.id)).map(x=>x.id)")
 
         # Handform -> Buchstabe: nur eingeführte Buchstaben
+        c("Buchstaben: Reihenfolge erkennen, Hände, Wort legen", await fr.evaluate("levelDef('buchstaben').missions.join()") == "erkennen,haende,legen")
         await fr.click("[data-l=buchstaben]"); await fr.click('[data-m="erkennen"]')
         c("Handform als Bild", await fr.evaluate("!!document.querySelector('#show img.fagross')"))
         alle = await fr.evaluate("M.tasks.flatMap(t=>t.answers.map(a=>a.v))")

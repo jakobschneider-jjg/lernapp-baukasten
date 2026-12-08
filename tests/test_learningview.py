@@ -3,7 +3,7 @@ Die Elternseite läuft unter https://learningview.org (Herkunftsprüfung wie ech
 iframe mit sandbox wie bei LearningView. Modi: student, studentReview, class, preview, ohne Antwort.
 Aufruf: python3 tests/test_learningview.py dist/test.html
 """
-import asyncio, json, sys, os, time
+import re, asyncio, json, sys, os, time
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(__file__))
 from helpers import Check, screen, play
@@ -70,9 +70,8 @@ async def main():
         b, pg, fr, errs = await open_lv(p, {"mode": "student"}); await pg.wait_for_timeout(500)
         await fr.wait_for_function("document.querySelector('.screen.on') && document.querySelector('.screen.on').id === 'start'", timeout=15000)
         c("A Startseite nach Laden", await screen(fr) == "start")
-        global L0
-        L0 = await fr.evaluate("APP.levels[0].id")  # erste Stufe (z. B. „start“ oder ein Wortpaket)
-        global M1, M2
+        global M1, M2, L0
+        L0 = await fr.evaluate("APP.levels[0].id")
         ch = await fr.evaluate("APP.levels[0].missions.filter(m=>{const t=APP.buildTasks(APP.levels[0].id,m)[0];return t&&t.answers&&!t.build&&!t.custom})")
         M1, M2 = ch[0], (ch[1] if len(ch) > 1 else ch[0])  # nur Auswahl-Missionen; gibt es nur eine, wird sie zweimal gespielt
         n2 = await fr.evaluate("sizeOf(APP.levels[0].id, %r)" % M2)
@@ -89,14 +88,14 @@ async def main():
         c("A Ablauf setDialogSize → getAnswerData → saveAnswerData", t[:2] == ["setDialogSize", "getAnswerData"] and "saveAnswerData" in t, t)
         c("A keine Namen im Lernstand", not any(k in json.dumps(st) for k in ('"name"', '"surname"', '"studentId"')))
         c("A keine JS-Fehler", not errs, errs)
-        STARS_A = await fr.evaluate("totalStars('%s')" % L0); OPEN_A = await fr.evaluate("unlocked(APP.levels[1].id)")
-        HAS_TRACK = await fr.evaluate("!!APP.track")  # Apps ohne Schiene: Schienen-Prüfung entfällt
+        STARS_A = await fr.evaluate("totalStars(APP.levels[0].id)"); OPEN_A = await fr.evaluate("unlocked(APP.levels[1].id)")
+        HAS_TRACK = await fr.evaluate("!!APP.track")  # Apps ohne Schiene: Zeile 3 ist ein normaler Lernstand
         TID, TM, TTOT, TLABEL = await fr.evaluate("APP.track ? [APP.track.id, APP.track.missions[0], levelTotalAll(APP.track.id), APP.track.label] : [APP.levels[0].id, APP.levels[0].missions[0], 0, '']")
         saved = await pg.evaluate("STORE"); await b.close()
 
         print("B Neu öffnen mit gespeichertem Stand")
         b, pg, fr, errs = await open_lv(p, {"mode": "student", "initData": saved}); await pg.wait_for_timeout(500)
-        c("B Sterne wieder da", await fr.evaluate("totalStars('%s')" % L0) == STARS_A > 0)
+        c("B Sterne wieder da", await fr.evaluate("totalStars(APP.levels[0].id)") == STARS_A > 0)
         c("B Stufe 1 wie zuvor", await fr.evaluate("unlocked(APP.levels[1].id)") == OPEN_A)
         await b.close()
 
@@ -117,18 +116,19 @@ async def main():
         await b.close()
 
         print("E Klassenübersicht")
-        tr = json.dumps({"track": True, "prog": {TID: {TM: {"stars": 5, "total": 6, "done": True}}}, "stats": {TID: {"n": 6, "first": 4, "hint": 2, "sol": 1}}, "t": int(time.time() * 1000)})
+        tr = json.dumps({"track": HAS_TRACK, "prog": {TID: {TM: {"stars": 5, "total": 6, "done": True}}}, "stats": {TID: {"n": 6, "first": 4, "hint": 2, "sol": 1}}, "t": int(time.time() * 1000)})
         cls = [{"studentId": 1, "name": "Mia", "surname": "Becker", "data": saved}, {"studentId": 2, "name": "<b>Ali</b>", "surname": "Arslan", "data": ""},
                {"studentId": 3, "name": "Tom", "surname": "Zander", "data": tr}, {"studentId": 4, "name": "Lea", "surname": "Kaya", "data": "{kaputt"}]
         b, pg, fr, errs = await open_lv(p, {"mode": "class", "classData": cls}); await pg.wait_for_timeout(300)
         c("E Hinweis während Freigabe", "Freigabe" in await fr.evaluate("$('lvMsg').textContent"))
         await pg.wait_for_timeout(1800)
-        rows = await fr.evaluate("[...document.querySelectorAll('#lvTable tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
+        rows = await fr.evaluate("[...document.querySelectorAll('#lvTable table.lvtab tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim())")
         c("E 4 Zeilen + Kopf", len(rows) == 5, rows)
         c("E sortiert nach Nachname", rows[1].startswith("<b>Ali</b> Arslan"), rows[1])
         c("E Namen nicht als HTML", await fr.evaluate("!document.querySelector('#lvTable b')"))
         c("E nicht begonnen / unlesbar", "noch nicht begonnen" in rows[1] and "nicht lesbar" in " ".join(rows))
         if HAS_TRACK: c("E Schiene erkannt", any(TLABEL in r and ("5/%d" % TTOT) in r for r in rows), rows)
+        else: c("E Lernstand ohne Schiene gelesen", any("Zander" in r and re.search(r"\b[1-9]\d*/\d+", r) for r in rows), rows)
         await pg.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "shot_klasse.png"))
         await fr.click("#lvBoard"); c("E Tafel aus Klassenansicht", await screen(fr) == "board")
         await fr.click("#board [data-go=start]"); c("E zurück zur Übersicht", await screen(fr) == "lvclass")
@@ -157,7 +157,7 @@ async def main():
         b, pg, fr, errs = await open_lv(p, {"mode": "student", "initData": saved}); await pg.wait_for_timeout(500)
         await fr.evaluate('''()=>{const f=document.createElement("iframe");f.srcdoc=%s;document.body.appendChild(f)}''' % json.dumps(FAKE))
         await pg.wait_for_timeout(600)
-        c("H Lernstand nicht von fremder Quelle überschrieben", await fr.evaluate("totalStars('%s')" % L0) == STARS_A)
+        c("H Lernstand nicht von fremder Quelle überschrieben", await fr.evaluate("totalStars(APP.levels[0].id)") == STARS_A)
         await b.close()
     c.done()
 

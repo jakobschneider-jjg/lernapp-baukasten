@@ -44,7 +44,13 @@ apps/
   lesewerkstatt/               Leselern-App „Lesewerkstatt“ (Gebärde ↔ Bild ↔ Wort ↔ Fingeralphabet, Kreidestil, gestufter Fehlerablauf,
                                Lernstand je Wort). Wörter in woerter.csv (Einzahl, Pakete = Stufen), Zeichnungen in src/bilder.js,
                                dann zusammensetzen.py → content.js; Videos: videos_vorbereiten.py --liste woerter.csv --nur-neue
+  textaufgaben/                 Textaufgaben-Trainer (Grundkurs Sachrechnen, Kreide-Stil, Vorlesen, Fehlertypen);
+                               content.js wird mit textaufgaben/zusammensetzen.py aus src/ erzeugt
+  weihnachten-im-stall/          Adventskalender (16 Türen, 4 Lesestufen, eingebetteter Escape Room)
+frei/                          Apps ohne Kern und gemeinsame Kreide-Zeichnungen (kreide.js; Personen und Tiere im
+                               Stil „Bilderbuch-Kreide“: personen.js, tiere.js – Standard für neue Zeichnungen)
 tools/build.py                 baut dist/<app>.html
+tools/aufnahmen.py             bettet Vorlese-Aufnahmen (KI-Stimme oder selbst eingesprochen) mit Satzzeiten ein
 tests/                         Klicktests (Playwright), LearningView-Nachbau
 run_all.sh                     baut die Beispiel-App und führt alle Tests aus
 REGELN.md                      Gestaltungs- und Technikregeln
@@ -75,7 +81,11 @@ python3 tests/test_learningview.py dist/meine-app.html                  # 4. pr�
   z. B. ein Wort im Fingeralphabet aus 32 Buchstabenclips statt eines eigenen Videos je Wort (Lesewerkstatt: rund 0,05 statt 0,22 MB pro Wort).
 * `--no-signs` – Gebärdenfelder ganz weglassen (keine Platzhalter). Für eine **Fassung zum Weitergeben**, die keine
   lizenzierten Bilder enthalten darf.
+* `--extern-ok` – externe Quellen (z. B. YouTube) nur melden statt abbrechen. Nur für öffentliche Seiten, nie für LearningView.
 * Ergebnis: `dist/<id>.html` (Ordner `dist/` wird nicht eingecheckt).
+* **Sicherheitsprüfung** bei jedem Bau: bricht ab, wenn die Datei etwas von fremden Servern lädt (CDN, Google Fonts,
+  externe Bilder), Daten wegsendet (`fetch`, `WebSocket`, `sendBeacon` …) oder einen Zugangsschlüssel enthält; warnt bei
+  eigenem Browser-Speicher und `postMessage` an `"*"`. Regeln: REGELN.md, „Sicherheit und Datenschutz“.
 
 **Zwei Fassungen einer App** (Beispiel Rhythmus-Trainer):
 
@@ -118,6 +128,7 @@ const APP = {
 Haken für Apps mit eigenem Aufbau (alle optional, Beispiel: `apps/weihnachten-im-stall`):
 
 * `parallel: true` – Stufen sind Niveaus nebeneinander (keine Sterne-Sperre zwischen den Stufen). Eine Bild-Code-Sperre `levels[i].lock` gilt trotzdem (z. B. Wortpakete erst nach Einführung im Unterricht freischalten, Lesewerkstatt 12/2026).
+* `sterne3: true` – je Mission bis zu 3 Sterne nach Anteil ohne Hilfe gelöst (beste Runde): ab 90 % → 3, ab 70 % → 2, sonst 1 (wie Einmaleins-Expedition); Stufensummen, Klassenübersicht und Fertig-Seite zählen diese Sterne.
 * `renderStart(el)` – eigene Startseite (z. B. Kalender) statt der Stufen-Knöpfe.
 * `route(id)` / `onScreen(id)` – Bildschirmwechsel umleiten (z. B. `"map"` auf einen eigenen Bildschirm) und eigene Bildschirme zeichnen.
 * `score(S)` – eigener Kachel-Wert (0–1); `reached(S)` – eigener Text in der Spalte „Stand“ der Klassenübersicht.
@@ -154,6 +165,11 @@ Hilfen (`hint`):
 * **eigene Funktion** `hint: ctx => { … }` mit `ctx.setShow`, `ctx.drawAnswers`, `ctx.waitHint`, `ctx.tapHint`.
 
 Bei nur zwei Antworten wird eine falsche nicht ausgegraut (sonst wäre der 2. Versuch geschenkt).
+
+**Fehlertypen (optional):** `APP.errTypes = { R: "Rechenart", Z: "Zahl", … }` und je falscher Antwort ein Typ:
+Auswahl `{ v, html, e: "R" }`, Bau-Aufgabe `build.errType(arr)`, eigene Aufgabe `ctx.bad(node, "Z")`. Die App zählt sie je Stufe
+in `S.errs` (ohne Wiederholungen am Ende); die Klassenübersicht zeigt die Spalte „häufigster Fehler“, die Einzelansicht die
+Summe. `onMissionDone` bekommt zusätzlich `errs` (Zählung dieser Mission), z. B. für eine Übungsempfehlung.
 
 **Gebärdenvideo zur Frage:** `prompt: signVid("FRAGE_ECKEN", sign("ECKE")) + " ?"` – mit eingebettetem Video und
 eingeschaltetem Schalter das Video, sonst der Ersatz (zweites Argument). Funktioniert auch in `show`. Eigene Bildschirme
@@ -194,7 +210,9 @@ aus dem Elternfenster an und schreibt Namen aus LearningView nur als Text (nie a
   **gebaerdenlernen.de** (einzelne gebärdete Wörter) steht laut Jakob unter **CC BY-NC-SA** (Version und gewünschte
   Namensnennung auf der Seite prüfen): Quelle in `APP.videoCredit` nennen, nicht kommerziell, eine veränderte (verkleinerte,
   geschnittene) Fassung unter derselben Lizenz weitergeben. Auch diese Videos nicht ins Repository – die gebaute Datei ist der Ort.
-* Lehrkraft-Codes nie einchecken.
+* Lehrkraft-Codes nie einchecken. Keine Zugangsschlüssel (API, Datenbank) in Apps – alles in der HTML-Datei ist lesbar.
+* Die Apps laden nichts nach und senden nichts außer an LearningView (geprüft von `build.py`). Keine echten Schülerdaten
+  in Prompts beim Bauen. Details: REGELN.md, „Sicherheit und Datenschutz“.
 * Code: MIT-Lizenz (siehe `LICENSE`).
 
 ## Tests

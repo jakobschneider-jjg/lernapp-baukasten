@@ -12,10 +12,18 @@ function computeSizes() {
 function sizeOf(l, m) { return SIZE[l + "|" + m] || 0; }
 
 function prog(level, mid) { S.prog[level] = S.prog[level] || {}; S.prog[level][mid] = S.prog[level][mid] || { stars: 0, total: 0, done: false }; return S.prog[level][mid]; }
-function starsOf(st, l) { const p = (st.prog || {})[l] || {}; return Object.values(p).reduce((a, x) => a + (x && x.stars || 0), 0); }
+/* APP.sterne3 (wie Einmaleins-Expedition, Dez. 2026): je Mission bis zu 3 Sterne nach dem Anteil der Aufgaben, die in der
+   besten Runde ohne Hilfe gelöst wurden: ab 90 % → 3, ab 70 % → 2, sonst 1. Stufen-Summen zählen dann diese Sterne. */
+function sterne3(stars, total) { if (!total) return 0; const r = stars / total; return r >= .9 ? 3 : r >= .7 ? 2 : 1; }
+function mStars(st, l, m) { const p = ((st.prog || {})[l] || {})[m]; if (!p || !p.done) return 0; return APP.sterne3 ? sterne3(p.stars || 0, p.total || sizeOf(l, m)) : (p.stars || 0); }
+function sterneHtml(n, max) { let h = ""; for (let i = 0; i < (max || 3); i++) h += '<b class="' + (i < n ? "on" : "") + '">★</b>'; return '<span class="s3">' + h + '</span>'; }
+function starsOf(st, l) {
+  if (APP.sterne3) return levelDef(l).missions.reduce((a, m) => a + mStars(st, l, m), 0);
+  const p = (st.prog || {})[l] || {}; return Object.values(p).reduce((a, x) => a + (x && x.stars || 0), 0);
+}
 function badgesOf(st, l) { const p = (st.prog || {})[l] || {}; return levelDef(l).missions.filter(m => p[m] && p[m].done).length; }
 function totalStars(l) { return starsOf(S, l); }
-function levelTotalAll(l) { return levelDef(l).missions.reduce((a, m) => a + sizeOf(l, m), 0); }
+function levelTotalAll(l) { return APP.sterne3 ? levelDef(l).missions.length * 3 : levelDef(l).missions.reduce((a, m) => a + sizeOf(l, m), 0); }
 
 /* Freischalt-Codes (z. B. „Netz-Schlüssel“): Missionen bleiben gesperrt, bis der Code eingegeben ist */
 function lockOf(mid) { const L = APP.locks || {}; for (const id in L) if (L[id].missions.includes(mid)) return id; return null; }
@@ -23,7 +31,7 @@ function isLocked(mid) { const id = lockOf(mid); return !!(id && !S.locksOpen[id
 
 /* nächste Stufe öffnet sich mit Anteil der Sterne der vorigen (nur zugängliche Missionen zählen) */
 function levelTotal(l) { return levelDef(l).missions.filter(m => !isLocked(m)).reduce((a, m) => a + sizeOf(l, m), 0); }
-function need(l) { return Math.ceil(levelTotal(l) * (APP.unlockShare || 0.7)); }
+function need(l) { return Math.ceil((APP.sterne3 ? levelTotalAll(l) : levelTotal(l)) * (APP.unlockShare || 0.7)); }
 /* Stufe mit Code-Sperre (levels[i].lock = Schlüssel aus APP.locks): öffnet sich erst, wenn Sterne UND Code da sind */
 function levelCodeOk(l) { const L = levelDef(l); return !L || !L.lock || !!S.locksOpen[L.lock]; }
 function starsOk(l) { const o = ORDER(), i = o.indexOf(l); if (i <= 0) return true; const prev = o[i - 1]; return unlocked(prev) && totalStars(prev) >= need(prev); }
@@ -49,6 +57,14 @@ function scoreScaled() {
 const WAIT_STEPS = [3000, 5000, 8000];
 function waitMs() { return S.waitMs || APP.errorWait || 5000; }
 function stufenFlow(t) { return APP.errorFlow === "stufen" && !(S.track && APP.track) && !(t.answers && t.answers.length <= 2); }
+
+/* Fehlertypen (optional): Antwort a.e, Bau-Aufgabe build.errType(arr), eigene Aufgabe ctx.bad(node, typ).
+   Gezählt je Stufe in S.errs (ohne Wiederholungen am Ende) und je Mission in M.errT. Namen der Typen: APP.errTypes. */
+function errRec(type, t) {
+  if (!type || (t && t.again)) return;
+  const L = S.errs[S.level] = S.errs[S.level] || {}; L[type] = (L[type] || 0) + 1;
+  if (M) M.errT[type] = (M.errT[type] || 0) + 1;
+}
 function stat(level) { S.stats[level] = S.stats[level] || { n: 0, first: 0, hint: 0, sol: 0 }; return S.stats[level]; }
 
 function badgeSVG(mid, big) {
@@ -94,7 +110,7 @@ function renderMap() {
   $("mapStars").textContent = totalStars(S.level);
   $("missions").innerHTML = L.missions.map(mid => {
     const m = APP.missions[mid], p = prog(S.level, mid), n = sizeOf(S.level, mid), lk = isLocked(mid);
-    let dots = ""; for (let k = 0; k < n; k++) dots += '<span class="dot ' + (k < p.stars ? "s" : "") + '"></span>';
+    let dots = ""; if (APP.sterne3) dots = sterneHtml(mStars(S, S.level, mid)); else for (let k = 0; k < n; k++) dots += '<span class="dot ' + (k < p.stars ? "s" : "") + '"></span>';
     return '<button class="mission card ' + (p.done ? "done" : "") + (lk ? " locked" : "") + '" data-m="' + mid + '">' + (lk ? '<span class="lockov">' + ICON.lock + '</span>' : "")
       + '<span class="badge">' + badgeSVG(mid) + '</span><svg class="ico" viewBox="0 0 200 200">' + m.icon() + '</svg><span class="mname">' + m.name + '</span><span class="prog">' + dots + '</span></button>';
   }).join("");
@@ -119,10 +135,10 @@ function renderMap() {
 
 /* ---------- Mission und Aufgaben ---------- */
 let M = null;
-function startMission(mid) { const tasks = APP.buildTasks(S.level, mid); M = { mid, tasks, base: tasks.length, i: 0, stars: 0, res: [], err: 0 }; go("task"); renderTask(); }
+function startMission(mid) { const tasks = APP.buildTasks(S.level, mid); M = { mid, tasks, base: tasks.length, i: 0, stars: 0, res: [], err: 0, errT: {} }; go("task"); renderTask(); }
 function renderDots() {
   $("pdots").innerHTML = M.tasks.map((t, i) => { const r = M.res[i]; return '<span class="dot ' + (r === "s" ? "s" : r === "d" ? "d" : r === "r" ? "r" : r === "h" ? "h" : "") + (t.again ? " again" : "") + '" style="' + (i === M.i ? "outline:3px solid var(--accent);outline-offset:2px" : "") + '"></span>'; }).join("");
-  $("taskStars").textContent = totalStars(S.level) + M.stars;
+  $("taskStars").textContent = APP.sterne3 ? M.stars : totalStars(S.level) + M.stars;   /* sterne3: Sterne dieser Runde */
 }
 function uniqueUrl(u) { const h = u.indexOf("#"), base = h < 0 ? u : u.slice(0, h), hash = h < 0 ? "" : u.slice(h); return base + (base.includes("?") ? "&" : "?") + "t=" + Date.now() + hash; }
 
@@ -140,7 +156,7 @@ function renderTask() {
   function openHelp() { let w = null; try { w = window.open(uniqueUrl(helpUrl), "_blank"); } catch (e) { } if (!w) note("Die Hilfe-Seite lässt sich hier nicht öffnen."); }
   setShow(t.show);
   const answer = String(t.answer);
-  const drawAnswers = list => { ans.innerHTML = list.map(a => '<button class="ans" data-v="' + a.v + '">' + a.html + '</button>').join(""); wire(); };
+  const drawAnswers = list => { ans.innerHTML = list.map(a => '<button class="ans" data-v="' + a.v + '"' + (a.e ? ' data-e="' + a.e + '"' : '') + '>' + a.html + '</button>').join(""); wire(); }; /* a.e = Fehlertyp dieser Antwort (optional, APP.errTypes) */
 
   function runHint() {
     const h = t.hint;
@@ -161,8 +177,8 @@ function renderTask() {
     renderDots(); burst(node);
     showFb("good", '<span class="fbicon">' + (star ? ICON.star : ICON.ok) + '</span><span class="grow">Richtig!' + (t.goodText ? " " + t.goodText : "") + '</span>');
   }
-  function bad(node, grey) {
-    tries++; M.err++; node.classList.add("shake"); setTimeout(() => node.classList.remove("shake"), 400);
+  function bad(node, grey, etype) {
+    tries++; M.err++; errRec(etype || (node && node.dataset && node.dataset.e) || "", t); node.classList.add("shake"); setTimeout(() => node.classList.remove("shake"), 400);
     if (flow3) {
       if (!t.again) { const st = stat(S.level); if (tries === 2) st.hint++; if (tries === 3) { st.sol++; st.n++; } }
       if (tries === 1) { waitHint(ICON.eye, APP.waitText || "Schau noch einmal genau.", waitMs()); return; }
@@ -187,7 +203,7 @@ function renderTask() {
     ans.querySelectorAll(".ans").forEach(btn => btn.onclick = () => {
       if (M.locked || ans.classList.contains("locked")) return;
       if (btn.dataset.v === answer) good(btn);
-      else bad(btn, ans.querySelectorAll(".ans").length > 2); /* bei zwei Antworten bleiben beide: sonst wäre der 2. Versuch geschenkt; im Stufen-Ablauf wird nie ausgegraut */
+      else bad(btn, ans.querySelectorAll(".ans").length > 2, btn.dataset.e); /* bei zwei Antworten bleiben beide: sonst wäre der 2. Versuch geschenkt; im Stufen-Ablauf wird nie ausgegraut */
     });
   }
   /* Bau-Aufgabe: t.build = { n, answer:[…], view(arr, {sel, solution}) -> HTML mit [data-slot],
@@ -214,12 +230,12 @@ function renderTask() {
     });
     $("bCheck").onclick = () => {
       if (busy() || !(B.cycle || arr.every(v => v !== ""))) return;
-      if (arr.join("|") === B.answer.join("|")) { drawBuild(); good($("bview")); } else bad($("bview"), false);
+      if (arr.join("|") === B.answer.join("|")) { drawBuild(); good($("bview")); } else bad($("bview"), false, B.errType ? B.errType(arr) : "");
     };
   }
   /* Eigene Aufgabenform: t.custom = { render(ctx), solution(ctx) }. render baut die Antwortfläche selbst
      und meldet ctx.good(node) bzw. ctx.bad(node). ctx.busy() = gerade gesperrt (Hilfe läuft / erledigt). */
-  const ctx = { task: t, show, answers: ans, setShow, waitHint, tapHint, good, bad: n => bad(n, false), busy: () => M.locked || ans.classList.contains("locked") };
+  const ctx = { task: t, show, answers: ans, setShow, waitHint, tapHint, good, bad: (n, e) => bad(n, false, e), busy: () => M.locked || ans.classList.contains("locked") };
   M.locked = false;
   if (t.build) drawBuild(); else if (t.custom) { ans.className = "answers custom " + (t.layout || ""); ans.innerHTML = ""; t.custom.render(ctx); } else drawAnswers(t.answers);
 }
@@ -257,9 +273,11 @@ function nextTask() {
   const p = prog(S.level, M.mid); p.total = M.base; p.stars = Math.max(p.stars, M.stars); p.done = true; save(); sendScore();
   $("doneUnlock").innerHTML = (nxt && !before && unlocked(nxt)) ? '<div class="unlockmsg">' + ICON.unlock + '<span class="marks">' + (levelDef(nxt).marks || "") + '</span>' + levelDef(nxt).label + ' ist frei!</div>' : "";
   $("doneBadge").innerHTML = badgeSVG(M.mid, true); $("doneStars").textContent = M.stars + " / " + M.base;
+  const d3 = $("done3"); if (d3) { d3.innerHTML = APP.sterne3 ? sterneHtml(sterne3(M.stars, M.base)) : ""; d3.style.display = APP.sterne3 ? "" : "none"; }
+  if (APP.sterne3) document.querySelector("#done .starcount").style.display = "none";
   go("done"); confetti(140);
   /* optionaler Haken für Apps: perfect = alle Aufgaben im 1. Versuch */
-  if (APP.onMissionDone) APP.onMissionDone({ level: S.level, mid: M.mid, perfect: !M.err });
+  if (APP.onMissionDone) APP.onMissionDone({ level: S.level, mid: M.mid, perfect: !M.err, errs: M.errT });
 }
 
 /* ---------- Freischalt-Code eingeben ---------- */

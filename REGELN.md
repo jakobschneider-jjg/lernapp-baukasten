@@ -43,6 +43,11 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     **Quellen:** eigene Aufnahmen nach der Drehliste; für **einzelne gebärdete Wörter** auch **gebaerdenlernen.de**
     (CC BY-NC-SA laut Jakob; Quelle nennen, nicht kommerziell, gleiche Lizenz).
 
+15. **Fehlertypen statt nur richtig/falsch** (Textaufgaben-Trainer, Nov. 2026): Jeder Ablenker steht für einen typischen
+    Fehler (z. B. Rechenart vertauscht, verzählt, Wort verwechselt). Die Klassenübersicht zeigt den häufigsten Typ je Kind;
+    nach zwei gleichen Fehlern in einer Mission schlägt die App eine passende frühere Mission vor (Karte, keine Sperre).
+    Wirkung in der Erprobung prüfen.
+
 ## Technik
 
 1. Eine HTML-Datei, alles eingebettet (Gebärden als JPEG-Daten, 360 × 270, Qualität 72). Läuft offline.
@@ -74,6 +79,65 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     (640 × 360, ohne Ton, CRF 26 ≈ 30–60 KB/s; Wiedergabe als Blob-URL, läuft auch im abgeschirmten Rahmen). YouTube
     (youtube-nocookie.com) nur für öffentliche Seiten wie GitHub Pages; dort die Schleife selbst steuern statt mit
     `loop=1&playlist=…` (ein Video meldete beim Neustart fälschlich „privat“).
+
+15. **Zeichenstil „Bilderbuch-Kreide“** (Wahl Jakob, 04.12.2026): Personen und Tiere in neuen Apps mit `frei/personen.js`
+    und `frei/tiere.js` zeichnen (Wachsmalkreide, realistische Proportionen, Arme mit Händen, Gesicht mit Augen-Glanzpunkt;
+    Details in `frei/LIESMICH.md`). Präzise Darstellungen (Geometrie, Zählen, Messen) bleiben ohne Kreide-Wackelei.
+    Bestehende Apps müssen nicht neu gebaut werden.
+16. **Vorlesen mit guter Stimme, nicht mit der iPad-Stimme** (Erfahrung Jakob, Dez. 2026): Die Browserstimme
+    (`speechSynthesis`) klingt auf dem iPad zu schlecht für Vorlesetexte. Vorgelesene Texte möglichst mit einer guten
+    KI-Stimme erzeugen (z. B. ElevenLabs) oder selbst einsprechen und als Aufnahme einbetten; die iPad-Stimme nur noch als
+    Rückfall, solange eine Aufnahme fehlt, und für sehr kurze Einzelwörter.
+    * Text für die Aufnahme liefern: je Abschnitt (z. B. Tür und Lesestufe) ein Block, zwischen den Sätzen `[long pause]`
+      (ElevenLabs-Pausenmarke), Wortlisten mit Punkt nach jedem Wort; Zahlen ausschreiben; Dateiname fest vorgeben
+      (z. B. `tuer05_stufe3.mp3`).
+    * Einbauen mit `tools/aufnahmen.py`: wandelt in MP3 64 kbit/s mono und findet die Satzgrenzen über die Sprechpausen
+      (ffmpeg `silencedetect`, die n−1 längsten Pausen), damit die App den gelesenen Satz markieren kann.
+      Zeiten auf Plausibilität prüfen (Länge je Satz passt zur Textlänge).
+    * Aufnahmen nie ins Repository (Dateigröße, Stimm-Nutzungsbedingungen); nur über lokale Dateien beim Bauen anhängen.
+    * **ElevenLabs mit kostenlosem Konto** (Jakob, Stand 12/2026; Hilfe-Seite „Can I publish the content I generate on the
+      platform?“): nur nicht kommerziell, bei jeder Veröffentlichung Namensnennung. Kostenlose Weitergabe an Kolleg*innen
+      für den Unterricht (Padlet, GitHub) ist damit möglich – Aufnahmen dürfen in **beide** Fassungen. In jeder Fassung mit
+      Aufnahmen im Info-Bereich „Vorlesestimme: elevenlabs.io“ ergänzen (z. B. `APP.credit += …` direkt nach den Aufnahmen).
+      Keine kommerzielle Nutzung (kein Verkauf, kein Angebot auf Verkaufsplattformen). Bei einem Wechsel auf ein bezahltes
+      Konto gelten andere Bedingungen.
+    * Alles muss weiterhin auch ohne Ton verständlich sein (Regel 10).
+
+## Sicherheit und Datenschutz
+
+Eingeführt Dez. 2026 (Anlass: heise-Podcast „KI-Update“ zu vibegecodeten Apps; Veracode GenAI Code Security Report
+2025/2026: KI-Code ist meist lauffähig, wählt aber oft die unsichere Variante; LearningView-Schnittstelle
+<https://learningview.org/embed-api.php>). `tools/build.py` prüft die Regeln 1–3 bei jedem Bau automatisch.
+
+1. **Nichts von fremden Servern laden.** Keine CDNs, Google Fonts, Analyse-Dienste, externen Bilder, Videos oder Skripte –
+   jedes Nachladen überträgt die IP-Adresse des Kindes an Dritte. Schriften, Bibliotheken, Bilder und Videos einbetten.
+   `build.py` bricht sonst ab. `--extern-ok` nur für öffentliche Seiten (z. B. youtube-nocookie auf GitHub Pages);
+   dann den Dienst in der Datenschutzerklärung der Seite nennen. Links zum Anklicken sind erlaubt.
+2. **Nichts wegsenden.** Kein `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`. Daten gehen nur über LearningView
+   (`postMessage` an `https://learningview.org`). `postMessage` an `"*"` nur an einen eigenen eingebetteten Rahmen
+   (`srcdoc`); der Empfänger prüft `e.source` (`build.py` warnt).
+3. **Keine Zugangsschlüssel in Dateien.** API-Schlüssel (KI-Stimme, KI-Chat, Datenbank), Tokens und Passwörter sind in einer
+   HTML-Datei für jede Person lesbar. Dienste mit Schlüssel (z. B. ElevenLabs) nur beim Bauen auf dem eigenen Rechner nutzen
+   und das Ergebnis einbetten. Der Lehrkraft-Code steht ebenfalls im Quelltext: Er schützt die Bedienung, keine Daten.
+4. **Die App funktioniert ohne jede Schülerinformation.** Gespeichert werden nur Lerndaten (Technik, Regel 7).
+   Keine Eingabefelder für Namen, Freitexte, Fotos oder Tonaufnahmen der Kinder. Namen aus der Klassenansicht nur anzeigen
+   (`textContent`), nie speichern oder weitergeben.
+5. **Eigener Browser-Speicher nur als Notlösung** außerhalb von LearningView (dort kann er in der Sandbox fehlschlagen):
+   Schlüssel immer `"lernapp-" + APP.id` – alle Apps unter einer Adresse (GitHub Pages, Schul-Webspace) teilen sich
+   den Speicher. Nur Lerndaten; an geteilte iPads denken (das nächste Kind sieht den Stand). `build.py` warnt, wenn
+   `content.js` den Speicher selbst nutzt.
+6. **Fremde Inhalte nie als HTML.** Alles, was nicht aus `content.js` stammt (Namen, geladener Zustand, URL-Parameter),
+   per `textContent` ausgeben; geladenen Zustand auf Typen prüfen (`applyState`).
+7. **Beim Bauen mit dem Chatbot keine echten Schülerdaten** (Namen, Förderdiagnosen, Lernstände, Fotos) in Prompts oder
+   Dateien geben – mit erfundenen Beispielen arbeiten. Namensgebärden nur lokal (Didaktik, Regel 8).
+8. **KI-Code gegenprüfen.** Vor der Weitergabe: `build.py` (Sicherheitsprüfung), `tests/test_learningview.py`
+   (fremde Nachrichten, HTML in Namen). Bei neuen Kernfunktionen zusätzlich eine unabhängige Prüfung in einer neuen
+   KI-Sitzung: „Prüfe auf Datenabfluss, externe Quellen, Schlüssel und innerHTML mit fremden Daten.“
+9. **Keine Server, Datenbanken oder Logins** in Baukasten-Apps. Wird so etwas nötig, nicht per Vibe Coding bauen,
+   sondern mit Fachleuten, Schulträger und Datenschutzbeauftragten klären.
+10. **Veröffentlichen** (GitHub Pages, Schul-Webspace) nur als Weitergabe-Fassung ohne lizenzierte Bilder (Technik, Regel 12).
+    Die Seite braucht Impressum und Datenschutzhinweis; der Hoster protokolliert IP-Adressen (Schulträger:
+    Auftragsverarbeitung klären). Schnelltest im Browser: Entwicklertools → Netzwerk – nur die eigene Adresse darf auftauchen.
 
 ## Offene Fragen (bitte bei Gelegenheit testen)
 

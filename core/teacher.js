@@ -52,12 +52,14 @@ function buildTeacher() {
     const keep = { track: S.track, vidOff: S.vidOff, waitMs: S.waitMs }; (APP.keepOnReset || []).forEach(k => { keep[k] = S[k]; }); applyState(keep); save(); sendScore(); $("resetYes").hidden = true; renderSwitches(); toast("Fortschritt gelöscht.");
   });
   $("infoTitle").textContent = APP.title + " · Lehrkraft";
-  $("infoBody").innerHTML = (APP.info || "") + (APP.errorFlow === "stufen" ? GENERIC_INFO.replace(/<p><b>Sterne:<\/b>.*?<\/p>/, STUFEN_INFO) : GENERIC_INFO);
+  $("infoBody").innerHTML = (APP.info || "") + (APP.errorFlow === "stufen" ? GENERIC_INFO.replace(/<p><b>Sterne:<\/b>.*?<\/p>/, STUFEN_INFO) : GENERIC_INFO)
+    + (APP.sterne3 ? STERNE3_INFO : "");
 }
 const GENERIC_INFO =
   '<p><b>Freischalten:</b> Die nächste Stufe öffnet sich mit einem festen Anteil der Sterne der vorigen Stufe. Einmal offen bleibt offen. Es zählt der beste Durchgang je Mission.</p>' +
   '<p><b>Sterne:</b> 1 Stern pro Aufgabe, wenn sie im 1. oder 2. Versuch gelöst wird. Nach dem 1. Fehler sind die Antworten gesperrt, bis die Hilfe genutzt wurde. Nach dem 2. Fehler zeigt die App die Lösung; die Aufgabe kommt am Ende der Mission noch einmal (ohne Stern).</p>' +
   '<p><b>Speichern:</b> In LearningView speichert die App den Lernstand dort (Abgabeform „keine“). Außerhalb nur auf diesem Gerät. Gespeichert werden nur Sterne, Abzeichen, Schalter und Zähler – keine Namen, keine freien Texte.</p>';
+const STERNE3_INFO = '<p><b>Drei Sterne je Mission:</b> Gezählt wird der Anteil der Aufgaben, die ohne Hilfe gelöst wurden (beste Runde): ab 90 % drei Sterne, ab 70 % zwei, sonst einer. Wie in der Einmaleins-Expedition.</p>';
 const STUFEN_INFO = '<p><b>Sterne und Fehler (Erprobung):</b> 1 Stern pro Aufgabe, wenn sie im 1. oder 2. Versuch ohne Hilfe gelöst wird. Nach dem 1. Fehler läuft ein Zeitbalken ab (Wartezeit hier einstellbar), dann folgt ein neuer Versuch. Nach dem 2. Fehler ist die Hilfe Pflicht. Nach dem 3. Fehler zeigt die App die Lösung; die Aufgabe kommt am Ende ohne Stern noch einmal. Falsche Antworten werden nicht ausgegraut. Bei zwei Antworten und in der Schiene gilt der gewohnte Ablauf (Hilfe nach dem 1. Fehler, Lösung nach dem 2.).</p>';
 function renderPin() { $("pinShow").innerHTML = TEACH_CODE.split("").map((_, i) => '<i class="' + (i < pin.length ? "f" : "") + '"></i>').join(""); }
 function renderSwitches() {
