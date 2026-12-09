@@ -298,3 +298,6 @@ img.mini,.signph.mini{height:44px;min-height:44px;min-width:44px;border-radius:6
 .s3{display:inline-flex;gap:2px;font-size:26px;line-height:1;color:#c9bfa5}
 .s3 b{font-weight:400}.s3 b.on{color:#f2b705;text-shadow:0 1px 0 rgba(0,0,0,.35)}
 .done3{text-align:center;margin:0 auto 18px}.done3 .s3{font-size:72px;gap:10px}
+
+/* APP.missionOff: Mission vorübergehend ohne Aufgaben */
+.mission.off{opacity:.5;filter:grayscale(.6)}

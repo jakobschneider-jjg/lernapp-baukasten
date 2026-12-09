@@ -540,6 +540,31 @@ const FIG_LW = {
     z.circ(x + 66 * k, y - 104 * k, 22 * k, { fill: "#fff", fillStyle: "solid" }); z.circ(x + 70 * k, y - 104 * k, 10 * k, { fill: C.ink, fillStyle: "solid" });
     [[150, -170], [176, -210], [140, -230]].forEach(([dx, dy], i) => z.circ(x + dx * k, y + dy * k, (14 - i * 3) * k, { stroke: C.blau, strokeWidth: 2.6 }));
   },
+  huhn(z, x, y, k) {   /* Huhn (Dez. 2026 neu): braun, rundlich, großer roter Kamm, Kehllappen, Schwanzfedern nach oben, Ei daneben */
+    const f = "#b8692e", d = "#8a4a1c", r = "#d8432f";
+    /* Füße mit drei Zehen */
+    [-24, 22].forEach(dx => { z.line(x + dx * k, y - 40 * k, x + dx * k, y - 4 * k, { strokeWidth: 6, stroke: C.orange });
+      [-16, 0, 16].forEach(t => z.line(x + dx * k, y - 4 * k, x + (dx + t) * k, y + 4 * k, { strokeWidth: 5, stroke: C.orange })); });
+    /* Schwanzfedern hinten oben */
+    [[-150, -230], [-170, -195], [-175, -160]].forEach(e => z.path("M" + (x - 70 * k) + " " + (y - 120 * k) + " Q" + (x + (e[0] + 20) * k) + " " + (y + (e[1] - 10) * k) + " " + (x + e[0] * k) + " " + (y + e[1] * k) + " Q" + (x - 110 * k) + " " + (y - 150 * k) + " " + (x - 60 * k) + " " + (y - 95 * k) + " Z", { fill: d, fillStyle: "solid", strokeWidth: 2.4 }));
+    /* Körper: rundlich, vorne höher */
+    z.path("M" + (x - 95 * k) + " " + (y - 120 * k) + " Q" + (x - 100 * k) + " " + (y - 30 * k) + " " + (x - 10 * k) + " " + (y - 32 * k) + " Q" + (x + 90 * k) + " " + (y - 34 * k) + " " + (x + 85 * k) + " " + (y - 130 * k)
+      + " L" + (x + 70 * k) + " " + (y - 190 * k) + " Q" + (x + 20 * k) + " " + (y - 150 * k) + " " + (x - 95 * k) + " " + (y - 120 * k) + " Z", { fill: f, fillStyle: "solid", strokeWidth: 2.8 });
+    z.mal("ellipse", [x - 5 * k, y - 95 * k, 160 * k, 100 * k], [f, d]);
+    /* Flügel */
+    z.path("M" + (x - 50 * k) + " " + (y - 110 * k) + " Q" + (x + 10 * k) + " " + (y - 130 * k) + " " + (x + 40 * k) + " " + (y - 95 * k) + " Q" + (x - 10 * k) + " " + (y - 50 * k) + " " + (x - 50 * k) + " " + (y - 110 * k) + " Z", { fill: d, fillStyle: "solid", strokeWidth: 2.4 });
+    /* Kopf */
+    z.circ(x + 78 * k, y - 205 * k, 64 * k, { fill: f, fillStyle: "solid", strokeWidth: 2.8 });
+    /* Kamm: drei rote Zacken */
+    [[56, -240, 26], [78, -250, 30], [100, -242, 26]].forEach(c => z.circ(x + c[0] * k, y + c[1] * k, c[2] * k, { fill: r, fillStyle: "solid", strokeWidth: 2.2 }));
+    z.circ(x + 78 * k, y - 205 * k, 64 * k, { fill: f, fillStyle: "solid", strokeWidth: 2.8 });
+    /* Schnabel und Kehllappen */
+    z.poly([[x + 106 * k, y - 212 * k], [x + 136 * k, y - 202 * k], [x + 106 * k, y - 194 * k]], { fill: C.gelb, fillStyle: "solid", strokeWidth: 2.4 });
+    z.ell(x + 104 * k, y - 180 * k, 18 * k, 30 * k, { fill: r, fillStyle: "solid", strokeWidth: 2 });
+    z.circ(x + 88 * k, y - 214 * k, 10 * k, { fill: C.ink, fillStyle: "solid" });
+    /* Ei daneben */
+    z.ell(x + 150 * k, y - 22 * k, 46 * k, 58 * k, { fill: "#fbf4e6", fillStyle: "solid", strokeWidth: 2.6 });
+  },
   vogel(z, x, y, k) {
     const f = "#3d6fb8", b = "#e2546b";
     z.line(x - 150 * k, y - 20 * k, x + 150 * k, y - 34 * k, { strokeWidth: 12, stroke: "#6b4a2a" });   /* Ast */
@@ -595,7 +620,7 @@ const BILDER = {
   kuh: z => FIG.kuh(z, 150, 350, 1.25),
   pferd: z => FIG.pferd(z, 150, 375, 1.2),
   schaf: z => FIG.schaf(z, 175, 330, 2.6),
-  huhn: z => FIG.huhn(z, 200, 345, 2.5),
+  huhn: z => FIG_LW.huhn(z, 200, 372, 1.05),
   schwein: z => FIG_LW.schwein(z, 140, 330, 1.15),
   ente: z => FIG_LW.ente(z, 170, 330, 1.2),
   fisch: z => FIG_LW.fisch(z, 180, 310, 1.1),
@@ -1013,7 +1038,7 @@ function aufgabe(id, art) {
 function tasksFor(level, mid) {
   if (level === "buchstaben") {
     if (mid === "erkennen") return erkennenAufgaben(PRO_MISSION);
-    return legeWoerter(6).map(id => mid === "legen" ? legeAufgabe(id) : haendeAufgabe(id));
+    return mid === "legen" ? legeWoerter(LEGE_N).map(legeAufgabe) : haendeAufgaben();
   }
   if (level === "wdh") return wiederholListe(PRO_MISSION).map(id => aufgabe(id, ["zeigen", "finden", "lesen"][Math.floor(Math.random() * 3)]));
   const ids = woerterVon(level);
@@ -1072,11 +1097,23 @@ const BU_VID = {
 };
 function faVid(wort) { return faTeile(wort).map(t => (BU_VID[t] || {}).vid || "?").join("+"); }
 
-/* Wörter für die Lege-Aufgaben: nur Wörter, deren Buchstaben alle eingeführt sind */
+/* Wörter für die Lege-Aufgaben: NUR Wörter, deren Buchstaben alle eingeführt sind (Buchstabenstand).
+   Aus allen Paketen, Wörter aus freigeschalteten Paketen zuerst (der Buchstabenstand ist hier das Kriterium, nicht das Thema). */
 function legeWoerter(n) {
-  let ids = offeneWorte().filter(lesbar);
-  if (ids.length < 3) ids = offeneWorte().sort((a, b) => lesbarAb(wortVon(a)) - lesbarAb(wortVon(b))).slice(0, 6);
-  return auswahl(ids, Math.min(n, ids.length));
+  const alle = WORTE.map(x => x.id).filter(lesbar), offen = alle.filter(PAKET_OFFEN), zu = alle.filter(id => !PAKET_OFFEN(id));
+  const a = auswahl(offen, Math.min(n, offen.length));
+  return a.concat(auswahl(zu, Math.min(n - a.length, zu.length)));
+}
+/* Silben aus eingeführten Buchstaben (Mit den Händen schreiben), wenn es noch zu wenige lesbare Wörter gibt: Ma, Mi, Mo … */
+function silben(n) {
+  const bis = LZ.slice(0, stand() + 1), vok = ["a", "e", "i", "o", "u"].filter(v => bis.includes(v)), kon = bis.filter(g => g.length === 1 && !VOK.includes(g) && g !== "ß");
+  const s = []; kon.forEach(k => vok.forEach(v => s.push(k.toUpperCase() + v)));
+  return shuffle(s).slice(0, n);
+}
+const LEGE_N = 6;
+function haendeAufgaben() {
+  const w = legeWoerter(LEGE_N);
+  return w.map(id => haendeAufgabe(id)).concat(silben(LEGE_N - w.length).map(sb => haendeAufgabe(null, sb)));
 }
 function legeAufgabe(id) {   /* Bild + Gebärde → Wort aus Buchstaben legen */
   const zeichen = [...wortVon(id)];
@@ -1092,17 +1129,17 @@ function legeAufgabe(id) {   /* Bild + Gebärde → Wort aus Buchstaben legen */
     hint: ctx => hilfeFinger(ctx, id, bildKarte(id)), sol: { show: '<div class="zeile">' + bildKarte(id) + wortGross(id) + '</div>', text: "" }
   };
 }
-function haendeAufgabe(id) {   /* geschriebenes Wort → mit Fingeralphabet-Bildern legen */
-  const z = faTeile(wortVon(id));
+function haendeAufgabe(id, silbe) {   /* geschriebenes Wort (oder Silbe) → mit Fingeralphabet-Bildern legen */
+  const text = id ? wortVon(id) : silbe, z = faTeile(text), gross = id ? wortGross(id) : '<span class="wortgross">' + text + '</span>';
   const extra = shuffle(FA_ALLE.filter(t => faEingefuehrt(t) && !z.includes(t))).slice(0, 3);
   const pal = shuffle([...new Set(z)].concat(extra));
   const t = {
-    wid: id, prompt: symZeile("wort", "pfeil", "fa"), show: wortGross(id), layout: "haende",
+    wid: id || undefined, prompt: symZeile("wort", "pfeil", "fa"), show: gross, layout: "haende",
     build: {
       n: z.length, answer: z, palette: pal.map(x => ({ v: x, html: faKachel(x) })),
       view: (arr, o) => '<div class="slots fa">' + arr.map((v, i) => '<span class="lslot' + (o.sel === i ? " sel" : "") + '" data-slot="' + i + '">' + (v ? faKachel(v) : "") + '</span>').join("") + '</div>'
     },
-    sol: { show: '<div class="zeile">' + wortGross(id) + bildKarte(id) + '</div>', text: "" }
+    sol: { show: id ? '<div class="zeile">' + wortGross(id) + bildKarte(id) + '</div>' : gross, text: "" }
   };
   t.hint = ctx => {   /* Hilfe: Buchstaben unter den Handformen zeigen (bleiben bis zum Ende der Aufgabe) */
     t.layout = "haende mitbuchstaben"; ctx.answers.classList.add("mitbuchstaben");
@@ -1236,10 +1273,12 @@ const APP = {
     wire: root => root.querySelectorAll(".bstknoepfe button").forEach(b => b.addEventListener("click", () => { S.bstand = +b.dataset.i; save(); renderSwitches(); toast("Buchstabenstand: bis " + LZ_NAME(LZ[S.bstand])); })),
     render: root => {
       root.querySelectorAll(".bstknoepfe button").forEach(b => b.classList.toggle("on", +b.dataset.i <= stand()));
-      const n = WORTE.filter(x => lesbar(x.id)).length; root.querySelector("#bstInfo").textContent = n + " von " + WORTE.length + " Wörtern sind damit vollständig lesbar (Lege-Aufgaben nutzen nur diese).";
+      const n = WORTE.filter(x => lesbar(x.id)).length; root.querySelector("#bstInfo").textContent = n + " von " + WORTE.length + " Wörtern sind damit vollständig lesbar (Wort legen und Mit den Händen schreiben nutzen nur diese).";
     }
   },
   keepOnReset: ["bstand"],
+  missionOff: (l, m) => l === "buchstaben" && ((m === "erkennen" && FA_ALLE.filter(faEingefuehrt).length < 2) || (m === "legen" && !legeWoerter(1).length) || (m === "haende" && !haendeAufgaben().length)),
+  missionOffText: "Mit den eingeführten Buchstaben geht das noch nicht.",
   locks: PAKET_LOCKS,
   classExtra: wortUebersicht,
   buildTasks: tasksFor,
@@ -1260,7 +1299,7 @@ const APP = {
     + 'in der Klassenübersicht von LearningView steht je Kind, wie viele Wörter sicher sind.</p>'
     + '<p><b>Hilfen:</b> Gebärde → Bild: die Gebärde langsam. Wort-Aufgaben: das Wort im Fingeralphabet. Ohne Videos: der Anfangsbuchstabe.</p>'
     + '<p><b>Buchstaben:</b> Handform → Buchstabe, Wort legen (Bild + Gebärde → Buchstaben) und Mit den Händen schreiben (Wort → Fingeralphabet-Bilder). Grundlage ist die Buchstabenfolge von Löwenzahn (das Dehnungs-h gilt schon mit dem H als bekannt); '
-    + 'oben den Stand der Klasse einstellen. Lege-Aufgaben nutzen nur Wörter, deren Buchstaben alle eingeführt sind; bei den anderen Aufgaben werden diese Wörter nur bevorzugt. '
+    + 'oben den Stand der Klasse einstellen. Wort legen und Mit den Händen schreiben nutzen nur Wörter, deren Buchstaben alle eingeführt sind (aus allen Paketen, freigeschaltete zuerst); gibt es zu wenige, ergänzt Mit den Händen schreiben Silben aus den eingeführten Buchstaben (Ma, Mi, Mo …). Ohne passendes Wort ist die Mission grau. In den anderen Aufgaben werden lesbare Wörter nur bevorzugt. '
     + 'Fingeralphabet-Bilder: eigene Aufnahmen (J. Schneider); Sch, Ch und ß vorläufig Standbilder aus den Videos von gebaerdenlernen.de. Bewegungsbuchstaben (J, Z, Ä, Ö, Ü) sind als Standbild nur eingeschränkt eindeutig – die Bewegung zeigt das Fingeralphabet-Video.</p>'
     + '<p><b>Hinweis Videos:</b> „Handschuh“ und „Geschenk“ sind im Wörterbuch nur in der Mehrzahl aufgenommen (Mundbild „Handschuhe“, „Geschenke“).</p>'
 };

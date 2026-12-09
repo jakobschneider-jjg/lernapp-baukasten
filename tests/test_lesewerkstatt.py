@@ -304,6 +304,28 @@ async def main():
         await shot(pg, "22_wortuebersicht")
         await fr.evaluate("document.getElementById('wueTest').remove()")
 
+
+        # Buchstabenstand streng: wenige Buchstaben (M, A, I, O) → nur lesbare Wörter und Silben
+        await fr.evaluate("go('start')"); await enter_pin(fr, CODE)
+        await fr.click('.bstknoepfe button[data-i="3"]')
+        c("Stand O: 2 von 75 lesbar", (await fr.evaluate("$('bstInfo').textContent")).startswith("2 von 75"))
+        await fr.click("#closeInfo")
+        c("Wort legen nur Mama und Oma", sorted(await fr.evaluate("tasksFor('buchstaben','legen').map(t=>t.wid)")) == ["mama", "oma"])
+        hz = await fr.evaluate("tasksFor('buchstaben','haende').map(t=>t.wid || t.build.answer.join(''))")
+        c("Hände: 2 Wörter + Silben Ma, Mi, Mo", sorted(hz) == sorted(["mama", "oma", "ma", "mi", "mo"]), hz)
+        c("alle gelegten Zeichen eingeführt", await fr.evaluate("tasksFor('buchstaben','legen').every(t => t.build.answer.every(z => { const k = LZ.indexOf(z.toLowerCase()); return k >= 0 && k <= stand(); })) && tasksFor('buchstaben','haende').every(t => t.build.answer.every(faEingefuehrt))"))
+        await fr.click("[data-l=buchstaben]")
+        c("Missionen offen (nicht grau)", await fr.evaluate("!document.querySelector('[data-m=legen]').classList.contains('off')"))
+        await fr.evaluate("go('start')"); await enter_pin(fr, CODE)
+        await fr.click('.bstknoepfe button[data-i="0"]'); await fr.click("#closeInfo")
+        await fr.click("[data-l=buchstaben]")
+        c("nur M: alle drei Buchstaben-Missionen grau", await fr.evaluate("['erkennen','legen','haende'].every(m => document.querySelector('[data-m=' + m + ']').classList.contains('off'))"))
+        await fr.click("[data-m=legen]")
+        c("graue Mission startet nicht", await screen(fr) == "map")
+        await shot(pg, "23_nur_m")
+        await fr.evaluate("go('start')"); await enter_pin(fr, CODE)
+        await fr.click('.bstknoepfe button[data-i="16"]'); await fr.click("#closeInfo")
+
         # Schalter Videos aus -> Ersatz (Wort statt Video bei Gebärde → Bild)
         await fr.evaluate("go('start')")
         await enter_pin(fr, CODE); await fr.click("#swVid"); await fr.click("#closeInfo")

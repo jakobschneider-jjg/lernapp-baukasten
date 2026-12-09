@@ -172,6 +172,31 @@ const FIG_LW = {
     z.circ(x + 66 * k, y - 104 * k, 22 * k, { fill: "#fff", fillStyle: "solid" }); z.circ(x + 70 * k, y - 104 * k, 10 * k, { fill: C.ink, fillStyle: "solid" });
     [[150, -170], [176, -210], [140, -230]].forEach(([dx, dy], i) => z.circ(x + dx * k, y + dy * k, (14 - i * 3) * k, { stroke: C.blau, strokeWidth: 2.6 }));
   },
+  huhn(z, x, y, k) {   /* Huhn (Dez. 2026 neu): braun, rundlich, großer roter Kamm, Kehllappen, Schwanzfedern nach oben, Ei daneben */
+    const f = "#b8692e", d = "#8a4a1c", r = "#d8432f";
+    /* Füße mit drei Zehen */
+    [-24, 22].forEach(dx => { z.line(x + dx * k, y - 40 * k, x + dx * k, y - 4 * k, { strokeWidth: 6, stroke: C.orange });
+      [-16, 0, 16].forEach(t => z.line(x + dx * k, y - 4 * k, x + (dx + t) * k, y + 4 * k, { strokeWidth: 5, stroke: C.orange })); });
+    /* Schwanzfedern hinten oben */
+    [[-150, -230], [-170, -195], [-175, -160]].forEach(e => z.path("M" + (x - 70 * k) + " " + (y - 120 * k) + " Q" + (x + (e[0] + 20) * k) + " " + (y + (e[1] - 10) * k) + " " + (x + e[0] * k) + " " + (y + e[1] * k) + " Q" + (x - 110 * k) + " " + (y - 150 * k) + " " + (x - 60 * k) + " " + (y - 95 * k) + " Z", { fill: d, fillStyle: "solid", strokeWidth: 2.4 }));
+    /* Körper: rundlich, vorne höher */
+    z.path("M" + (x - 95 * k) + " " + (y - 120 * k) + " Q" + (x - 100 * k) + " " + (y - 30 * k) + " " + (x - 10 * k) + " " + (y - 32 * k) + " Q" + (x + 90 * k) + " " + (y - 34 * k) + " " + (x + 85 * k) + " " + (y - 130 * k)
+      + " L" + (x + 70 * k) + " " + (y - 190 * k) + " Q" + (x + 20 * k) + " " + (y - 150 * k) + " " + (x - 95 * k) + " " + (y - 120 * k) + " Z", { fill: f, fillStyle: "solid", strokeWidth: 2.8 });
+    z.mal("ellipse", [x - 5 * k, y - 95 * k, 160 * k, 100 * k], [f, d]);
+    /* Flügel */
+    z.path("M" + (x - 50 * k) + " " + (y - 110 * k) + " Q" + (x + 10 * k) + " " + (y - 130 * k) + " " + (x + 40 * k) + " " + (y - 95 * k) + " Q" + (x - 10 * k) + " " + (y - 50 * k) + " " + (x - 50 * k) + " " + (y - 110 * k) + " Z", { fill: d, fillStyle: "solid", strokeWidth: 2.4 });
+    /* Kopf */
+    z.circ(x + 78 * k, y - 205 * k, 64 * k, { fill: f, fillStyle: "solid", strokeWidth: 2.8 });
+    /* Kamm: drei rote Zacken */
+    [[56, -240, 26], [78, -250, 30], [100, -242, 26]].forEach(c => z.circ(x + c[0] * k, y + c[1] * k, c[2] * k, { fill: r, fillStyle: "solid", strokeWidth: 2.2 }));
+    z.circ(x + 78 * k, y - 205 * k, 64 * k, { fill: f, fillStyle: "solid", strokeWidth: 2.8 });
+    /* Schnabel und Kehllappen */
+    z.poly([[x + 106 * k, y - 212 * k], [x + 136 * k, y - 202 * k], [x + 106 * k, y - 194 * k]], { fill: C.gelb, fillStyle: "solid", strokeWidth: 2.4 });
+    z.ell(x + 104 * k, y - 180 * k, 18 * k, 30 * k, { fill: r, fillStyle: "solid", strokeWidth: 2 });
+    z.circ(x + 88 * k, y - 214 * k, 10 * k, { fill: C.ink, fillStyle: "solid" });
+    /* Ei daneben */
+    z.ell(x + 150 * k, y - 22 * k, 46 * k, 58 * k, { fill: "#fbf4e6", fillStyle: "solid", strokeWidth: 2.6 });
+  },
   vogel(z, x, y, k) {
     const f = "#3d6fb8", b = "#e2546b";
     z.line(x - 150 * k, y - 20 * k, x + 150 * k, y - 34 * k, { strokeWidth: 12, stroke: "#6b4a2a" });   /* Ast */
@@ -227,7 +252,7 @@ const BILDER = {
   kuh: z => FIG.kuh(z, 150, 350, 1.25),
   pferd: z => FIG.pferd(z, 150, 375, 1.2),
   schaf: z => FIG.schaf(z, 175, 330, 2.6),
-  huhn: z => FIG.huhn(z, 200, 345, 2.5),
+  huhn: z => FIG_LW.huhn(z, 200, 372, 1.05),
   schwein: z => FIG_LW.schwein(z, 140, 330, 1.15),
   ente: z => FIG_LW.ente(z, 170, 330, 1.2),
   fisch: z => FIG_LW.fisch(z, 180, 310, 1.1),

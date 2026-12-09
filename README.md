@@ -129,6 +129,7 @@ Haken für Apps mit eigenem Aufbau (alle optional, Beispiel: `apps/weihnachten-i
 
 * `parallel: true` – Stufen sind Niveaus nebeneinander (keine Sterne-Sperre zwischen den Stufen). Eine Bild-Code-Sperre `levels[i].lock` gilt trotzdem (z. B. Wortpakete erst nach Einführung im Unterricht freischalten, Lesewerkstatt 12/2026).
 * `sterne3: true` – je Mission bis zu 3 Sterne nach Anteil ohne Hilfe gelöst (beste Runde): ab 90 % → 3, ab 70 % → 2, sonst 1 (wie Einmaleins-Expedition); Stufensummen, Klassenübersicht und Fertig-Seite zählen diese Sterne.
+* `missionOff(level, mid)` – liefert `true`, wenn eine Mission gerade keine Aufgaben hat (z. B. noch kein lesbares Wort): Kachel grau mit Schloss, Tippen zeigt `missionOffText`. Gibt `buildTasks` eine leere Liste zurück, startet die Mission nicht.
 * `renderStart(el)` – eigene Startseite (z. B. Kalender) statt der Stufen-Knöpfe.
 * `route(id)` / `onScreen(id)` – Bildschirmwechsel umleiten (z. B. `"map"` auf einen eigenen Bildschirm) und eigene Bildschirme zeichnen.
 * `score(S)` – eigener Kachel-Wert (0–1); `reached(S)` – eigener Text in der Spalte „Stand“ der Klassenübersicht.
