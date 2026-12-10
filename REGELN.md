@@ -102,6 +102,11 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
       Keine kommerzielle Nutzung (kein Verkauf, kein Angebot auf Verkaufsplattformen). Bei einem Wechsel auf ein bezahltes
       Konto gelten andere Bedingungen.
     * Alles muss weiterhin auch ohne Ton verständlich sein (Regel 10).
+17. **Wort-Gebärden als freiwillige Lesehilfe** (Weihnachten im Stall, Lesestufe 1, Dez. 2026): Knopf mit Hand neben dem
+    Wort öffnet die Gebärde im verschiebbaren, größenveränderbaren Fenster (Schleife, ohne Ton, Knopf „langsam“). In Aufgaben
+    startet das Fenster unter den Antworten und schließt, sobald die Aufgabe gelöst ist (verdeckt sonst den Weiter-Knopf);
+    bei neuer Aufgabe oder neuem Bildschirm geht es ebenfalls zu. Videos (z. B. gebaerdenlernen.de) beim Bauen nur lokal
+    anhängen, vorher zuschneiden (Person mittig, ca. 390 × 360, ohne Ton: ca. 45 KB je Wort).
 
 ## Sicherheit und Datenschutz
 
