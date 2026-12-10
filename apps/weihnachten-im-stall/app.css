@@ -200,3 +200,11 @@ body.esc-an #flocken{display:none}
 .clipgriffe{font-size:26px;color:#8a8f99;line-height:1}
 #clipVideo{width:100%;height:auto;border-radius:10px;background:#000;display:block}
 .clipecke{position:absolute;right:-6px;bottom:-6px;width:44px;height:44px;touch-action:none;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 46%,var(--tinte) 46% 54%,transparent 54% 62%,var(--tinte) 62% 70%,transparent 70%);border-radius:0 0 14px 0}
+/* Wort-Gebärden (Lesestufe 1): Knopf mit Hand, Fenster wie das Tür-Video */
+.gebk{display:inline-grid;place-items:center;width:52px;height:52px;margin-left:10px;flex:0 0 auto;border-radius:50%;background:#fff;border:3px solid var(--tinte);box-shadow:0 3px 0 var(--tinte);cursor:pointer;padding:0;vertical-align:middle}
+.gebk svg{width:32px;height:32px}
+.gebk:active{transform:translateY(2px);box-shadow:0 1px 0 var(--tinte)}
+.chip1 .gebk{width:44px;height:44px;margin:4px auto 0;display:grid}
+.chip1 .gebk svg{width:27px;height:27px}
+#clipBox[data-art="geb"] video{background:#dfe3ea}
+.clipLangsam.an{background:#ffe9a8}
