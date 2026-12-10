@@ -1561,6 +1561,7 @@ function fensterZeigen(url, titel, o) {
 const GEBFENSTER = { x: null, y: null, w: null, langsam: false };   /* Lage/Größe auf der Tür-Seite */
 const GEBFENSTER_A = { x: null, y: null, w: null, langsam: false };   /* eigene Lage in Aufgaben (deckt sonst Antworten zu) */
 const SCHNECKE = '<svg viewBox="0 0 40 40" fill="none" stroke="#1b1b24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 30h22a8 8 0 0 0 0-16 6 6 0 0 0-6 6 3 3 0 0 0 6 0"/><path d="M28 30c4 0 7-2 7-6M30 12l1-5M34 13l3-4"/></svg>';
+const VIDEOSYM = '<svg class="gebvid" viewBox="0 0 40 40"><rect x="3" y="8" width="34" height="24" rx="6" fill="#d8432f" stroke="#1b1b24" stroke-width="2.6"/><path d="M16 14v12l10-6z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';   /* gleiche Hände wie beim Gebärden-Video + Videozeichen */
 const HAND = '<svg viewBox="0 0 40 40" fill="#f2c39b" stroke="#1b1b24" stroke-width="2.6" stroke-linejoin="round"><path d="M13 21V9.5a2.3 2.3 0 0 1 4.6 0V19V7a2.3 2.3 0 0 1 4.6 0v12V8.5a2.3 2.3 0 0 1 4.6 0V20v-7a2.3 2.3 0 0 1 4.6 0v11c0 7-4.5 12-11 12-4.5 0-7-2.2-9.3-5.6L7 24.6a2.3 2.3 0 0 1 3.6-2.8z"/></svg>';
 const gebName = k => W[k] && W[k].sign ? W[k].sign : String(k).toUpperCase();
 const gebDa = k => typeof GEBVID !== "undefined" && !!GEBVID[gebName(k)];
@@ -1573,7 +1574,7 @@ function gebURL(name) {
 }
 function gebKnopf(k) {
   if (!gebDa(k)) return "";
-  return '<button type="button" class="gebk" data-geb="' + k + '" aria-label="Gebärde zeigen: ' + W[k].w + '">' + HAND + '</button>';
+  return '<button type="button" class="gebk" data-geb="' + k + '" aria-label="Gebärde zeigen: ' + W[k].w + '">' + pic("dgs", "gebico") + VIDEOSYM + '</button>';
 }
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest(".gebk"); if (!b) return;
