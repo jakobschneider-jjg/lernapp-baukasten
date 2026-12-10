@@ -7,6 +7,8 @@
 Mit --liste: Spalten id, wort, video der Wortliste (Video = Dateiname im Paket, Fingeralphabet = das geschriebene Wort).
 Im Zielordner entstehen:
   HUND.mp4     je Wort die Gebärde, auf die Bewegung zugeschnitten (Ruhe vorher/nachher weg), 360 × 270, ohne Ton
+  MUND_HUND.mp4 je Wort der Mund-Ausschnitt (Mund-Lupe, 240 × 160): Gesicht per OpenCV gefunden, gleiche Zeit wie
+               die Gebärde, etwas länger (das Mundbild läuft oft nach); vorläufig, bis eigene Mundbild-Aufnahmen vorliegen
   BU_A.mp4 …   einmalig die 32 Buchstaben des Fingeralphabets (a.mp4 …, sch.mp4, ch.mp4, ae/oe/ue, sz), auf die
                gehaltene Handform gekürzt und auf Hand und Gesicht zugeschnitten. Die App spielt ein Wort im
                Fingeralphabet als Folge dieser Clips ab (signVid('BU_H+BU_U+BU_N+BU_D')) – kein eigenes Video je Wort.
@@ -58,6 +60,29 @@ def zeichen(wort):
     return out
 
 
+KASKADE = None   # Pfad zu haarcascade_frontalface_default.xml (OpenCV); --kaskade, sonst aus cv2.data
+
+
+def mund_box(pfad):
+    """Mundbereich: Gesicht in der Ruhehaltung am Anfang (Haar-Kaskade von OpenCV), Mund bei 78 % der Gesichtshöhe."""
+    import cv2
+    k = KASKADE or os.path.join(getattr(getattr(cv2, "data", None), "haarcascades", ""), "haarcascade_frontalface_default.xml")
+    c = cv2.CascadeClassifier(k)
+    if c.empty(): print("  Gesichts-Kaskade fehlt:", k); return None
+    cap = cv2.VideoCapture(pfad); boxen = []
+    for t in (0.3, 0.6, 0.9):
+        cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000); ok, f = cap.read()
+        if not ok: continue
+        fs = c.detectMultiScale(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY), 1.1, 5, minSize=(50, 50))
+        if len(fs): boxen.append(max(fs, key=lambda b: b[2] * b[3]))
+    cap.release()
+    if not boxen: return None
+    x, y, w, h = [int(sorted(b[i] for b in boxen)[len(boxen) // 2]) for i in range(4)]
+    bw = int(w * .8) // 2 * 2; bh = int(bw * 2 / 3) // 2 * 2
+    cx, cy = x + w // 2, y + int(h * .8)
+    return max(0, cx - bw // 2), max(0, cy - bh // 2), bw, bh
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--quelle", required=True, help="Ordner video/ des Wörterbuchpakets")
@@ -65,7 +90,10 @@ def main():
     ap.add_argument("--liste", help="Wortliste (CSV mit Semikolon, Spalten id;wort;…;video)")
     ap.add_argument("--nur-neue", action="store_true", help="Wörter überspringen, deren Videos schon im Zielordner liegen")
     ap.add_argument("woerter", nargs="*", help="Dateinamen ohne .mp4, z. B. hund katze (ohne --liste)")
+    ap.add_argument("--kaskade", help="haarcascade_frontalface_default.xml (für die Mund-Lupe)")
     a = ap.parse_args()
+    global KASKADE
+    KASKADE = a.kaskade
     if a.liste:
         import csv
         eintraege = [(r["id"], r["wort"], r["video"]) for r in csv.DictReader(open(a.liste, encoding="utf-8-sig"), delimiter=";") if r.get("id")]
@@ -86,6 +114,13 @@ def main():
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % s, "-to", "%.2f" % e, "-i", os.path.join(q, datei + ".mp4"), "-vf", "scale=360:270", *ENC,
                         os.path.join(z, ident.upper() + ".mp4")], check=True)
         print("%-12s Gebärde %.1f–%.1f s" % (w, s, e))
+        mb = mund_box(os.path.join(q, datei + ".mp4"))
+        if mb:
+            mx, my, mw, mh = mb
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "%.2f" % max(0, s - .3), "-to", "%.2f" % (e + .5), "-i", os.path.join(q, datei + ".mp4"),
+                            "-vf", "crop=%d:%d:%d:%d,scale=240:160:flags=lanczos" % (mw, mh, mx, my), *ENC, os.path.join(z, "MUND_" + ident.upper() + ".mp4")], check=True)
+        else:
+            print("  kein Gesicht gefunden – keine Mund-Lupe für", w)
 
 
 if __name__ == "__main__":

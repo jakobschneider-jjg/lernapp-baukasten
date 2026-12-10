@@ -86,7 +86,14 @@ def video_data(path, size="640x360"):
     with tempfile.TemporaryDirectory() as t:
         o = os.path.join(t, "v.mp4")
         try:
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-an", "-vf", "scale=%s:%s:force_original_aspect_ratio=decrease,pad=%s:%s:(ow-iw)/2:(oh-ih)/2,fps=30" % (vw, vh, vw, vh),
+            vf = "scale=%s:%s:force_original_aspect_ratio=decrease,pad=%s:%s:(ow-iw)/2:(oh-ih)/2,fps=30" % (vw, vh, vw, vh)
+            try:   # kleinere Videos (z. B. Mund-Ausschnitte 240 × 160) nicht hochrechnen und nicht auf das Zielformat auffüllen
+                iw, ih = [int(x) for x in subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", path],
+                                                          capture_output=True, text=True).stdout.strip().split("x")[:2]]
+                if iw <= int(vw) and ih <= int(vh) and (iw, ih) != (int(vw), int(vh)): vf = "fps=30"
+            except (ValueError, FileNotFoundError):
+                pass
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-an", "-vf", vf,
                             "-c:v", "libx264", "-profile:v", "main", "-level", "3.1", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "26",
                             "-movflags", "+faststart", o], check=True)
         except FileNotFoundError:

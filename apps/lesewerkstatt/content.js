@@ -289,81 +289,81 @@ Object.assign(FIG, {
 
 /* Wortliste aus woerter.csv (automatisch) */
 const WORTE = [
-  { id: "schnee", w: "Schnee", art: "der", paket: "Winter", vid: "SCHNEE" },
-  { id: "schneemann", w: "Schneemann", art: "der", paket: "Winter", vid: "SCHNEEMANN" },
-  { id: "muetze", w: "Mütze", art: "die", paket: "Winter", vid: "MUETZE" },
-  { id: "schal", w: "Schal", art: "der", paket: "Winter", vid: "SCHAL" },
-  { id: "handschuh", w: "Handschuh", art: "der", paket: "Winter", vid: "HANDSCHUH" },
-  { id: "stiefel", w: "Stiefel", art: "der", paket: "Winter", vid: "STIEFEL" },
-  { id: "schlitten", w: "Schlitten", art: "der", paket: "Winter", vid: "SCHLITTEN" },
-  { id: "tanne", w: "Tanne", art: "die", paket: "Winter", vid: "TANNE" },
-  { id: "stern", w: "Stern", art: "der", paket: "Weihnachten", vid: "STERN" },
-  { id: "kerze", w: "Kerze", art: "die", paket: "Weihnachten", vid: "KERZE" },
-  { id: "geschenk", w: "Geschenk", art: "das", paket: "Weihnachten", vid: "GESCHENK" },
-  { id: "keks", w: "Keks", art: "der", paket: "Weihnachten", vid: "KEKS" },
-  { id: "weihnachtsmann", w: "Weihnachtsmann", art: "der", paket: "Weihnachten", vid: "WEIHNACHTSMANN" },
-  { id: "krippe", w: "Krippe", art: "die", paket: "Weihnachten", vid: "KRIPPE" },
-  { id: "stall", w: "Stall", art: "der", paket: "Weihnachten", vid: "STALL" },
-  { id: "baby", w: "Baby", art: "das", paket: "Weihnachten", vid: "BABY" },
-  { id: "esel", w: "Esel", art: "der", paket: "Weihnachten", vid: "ESEL" },
-  { id: "hirte", w: "Hirte", art: "der", paket: "Weihnachten", vid: "HIRTE" },
-  { id: "hund", w: "Hund", art: "der", paket: "Tiere", vid: "HUND" },
-  { id: "katze", w: "Katze", art: "die", paket: "Tiere", vid: "KATZE" },
-  { id: "maus", w: "Maus", art: "die", paket: "Tiere", vid: "MAUS" },
-  { id: "kuh", w: "Kuh", art: "die", paket: "Tiere", vid: "KUH" },
-  { id: "pferd", w: "Pferd", art: "das", paket: "Tiere", vid: "PFERD" },
-  { id: "schaf", w: "Schaf", art: "das", paket: "Tiere", vid: "SCHAF" },
-  { id: "huhn", w: "Huhn", art: "das", paket: "Tiere", vid: "HUHN" },
-  { id: "schwein", w: "Schwein", art: "das", paket: "Tiere", vid: "SCHWEIN" },
-  { id: "ente", w: "Ente", art: "die", paket: "Tiere", vid: "ENTE" },
-  { id: "fisch", w: "Fisch", art: "der", paket: "Tiere", vid: "FISCH" },
-  { id: "vogel", w: "Vogel", art: "der", paket: "Tiere", vid: "VOGEL" },
-  { id: "hase", w: "Hase", art: "der", paket: "Tiere", vid: "HASE" },
-  { id: "mama", w: "Mama", art: "die", paket: "Familie", vid: "MAMA", gr: "frau" },
-  { id: "papa", w: "Papa", art: "der", paket: "Familie", vid: "PAPA", gr: "mann" },
-  { id: "oma", w: "Oma", art: "die", paket: "Familie", vid: "OMA" },
-  { id: "opa", w: "Opa", art: "der", paket: "Familie", vid: "OPA" },
-  { id: "familie", w: "Familie", art: "die", paket: "Familie", vid: "FAMILIE" },
-  { id: "kind", w: "Kind", art: "das", paket: "Familie", vid: "KIND", gr: "kind" },
-  { id: "junge", w: "Junge", art: "der", paket: "Familie", vid: "JUNGE", gr: "kind" },
-  { id: "maedchen", w: "Mädchen", art: "das", paket: "Familie", vid: "MAEDCHEN", gr: "kind" },
-  { id: "frau", w: "Frau", art: "die", paket: "Familie", vid: "FRAU", gr: "frau" },
-  { id: "mann", w: "Mann", art: "der", paket: "Familie", vid: "MANN", gr: "mann" },
-  { id: "bruder", w: "Bruder", art: "der", paket: "Familie", vid: "BRUDER", gr: "kind" },
-  { id: "schwester", w: "Schwester", art: "die", paket: "Familie", vid: "SCHWESTER", gr: "kind" },
-  { id: "freund", w: "Freund", art: "der", paket: "Familie", vid: "FREUND", gr: "kind" },
-  { id: "lehrer", w: "Lehrer", art: "der", paket: "Familie", vid: "LEHRER" },
-  { id: "nachbar", w: "Nachbar", art: "der", paket: "Familie", vid: "NACHBAR", gr: "mann" },
-  { id: "arm", w: "Arm", art: "der", paket: "Körper", vid: "ARM", gr: "hand" },
-  { id: "auge", w: "Auge", art: "das", paket: "Körper", vid: "AUGE" },
-  { id: "bauch", w: "Bauch", art: "der", paket: "Körper", vid: "BAUCH" },
-  { id: "bein", w: "Bein", art: "das", paket: "Körper", vid: "BEIN", gr: "bein" },
-  { id: "daumen", w: "Daumen", art: "der", paket: "Körper", vid: "DAUMEN", gr: "hand" },
-  { id: "finger", w: "Finger", art: "der", paket: "Körper", vid: "FINGER", gr: "hand" },
-  { id: "fuss", w: "Fuß", art: "der", paket: "Körper", vid: "FUSS", gr: "bein" },
-  { id: "hals", w: "Hals", art: "der", paket: "Körper", vid: "HALS", gr: "kopf" },
-  { id: "hand", w: "Hand", art: "die", paket: "Körper", vid: "HAND", gr: "hand" },
-  { id: "kopf", w: "Kopf", art: "der", paket: "Körper", vid: "KOPF", gr: "kopf" },
-  { id: "mund", w: "Mund", art: "der", paket: "Körper", vid: "MUND", gr: "mund" },
-  { id: "nase", w: "Nase", art: "die", paket: "Körper", vid: "NASE" },
-  { id: "ohr", w: "Ohr", art: "das", paket: "Körper", vid: "OHR" },
-  { id: "zunge", w: "Zunge", art: "die", paket: "Körper", vid: "ZUNGE", gr: "mund" },
-  { id: "herz", w: "Herz", art: "das", paket: "Körper", vid: "HERZ" },
-  { id: "knie", w: "Knie", art: "das", paket: "Körper", vid: "KNIE", gr: "bein" },
-  { id: "zeh", w: "Zeh", art: "der", paket: "Körper", vid: "ZEH", gr: "bein" },
-  { id: "hose", w: "Hose", art: "die", paket: "Kleidung", vid: "HOSE", gr: "hose" },
-  { id: "jacke", w: "Jacke", art: "die", paket: "Kleidung", vid: "JACKE", gr: "jacke" },
-  { id: "kleid", w: "Kleid", art: "das", paket: "Kleidung", vid: "KLEID", gr: "kleid" },
-  { id: "rock", w: "Rock", art: "der", paket: "Kleidung", vid: "ROCK", gr: "kleid" },
-  { id: "hemd", w: "Hemd", art: "das", paket: "Kleidung", vid: "HEMD", gr: "hemd" },
-  { id: "socke", w: "Socke", art: "die", paket: "Kleidung", vid: "SOCKE" },
-  { id: "bluse", w: "Bluse", art: "die", paket: "Kleidung", vid: "BLUSE", gr: "hemd" },
-  { id: "mantel", w: "Mantel", art: "der", paket: "Kleidung", vid: "MANTEL", gr: "jacke" },
-  { id: "hut", w: "Hut", art: "der", paket: "Kleidung", vid: "HUT", gr: "hut" },
-  { id: "brille", w: "Brille", art: "die", paket: "Kleidung", vid: "BRILLE" },
-  { id: "guertel", w: "Gürtel", art: "der", paket: "Kleidung", vid: "GUERTEL", gr: "hose" },
-  { id: "kappe", w: "Kappe", art: "die", paket: "Kleidung", vid: "KAPPE", gr: "hut" },
-  { id: "jeans", w: "Jeans", art: "die", paket: "Kleidung", vid: "JEANS", gr: "hose" }
+  { id: "schnee", w: "Schnee", art: "der", paket: "Winter", vid: "SCHNEE", vidMund: "MUND_SCHNEE" },
+  { id: "schneemann", w: "Schneemann", art: "der", paket: "Winter", vid: "SCHNEEMANN", vidMund: "MUND_SCHNEEMANN" },
+  { id: "muetze", w: "Mütze", art: "die", paket: "Winter", vid: "MUETZE", vidMund: "MUND_MUETZE" },
+  { id: "schal", w: "Schal", art: "der", paket: "Winter", vid: "SCHAL", vidMund: "MUND_SCHAL" },
+  { id: "handschuh", w: "Handschuh", art: "der", paket: "Winter", vid: "HANDSCHUH", vidMund: "MUND_HANDSCHUH" },
+  { id: "stiefel", w: "Stiefel", art: "der", paket: "Winter", vid: "STIEFEL", vidMund: "MUND_STIEFEL" },
+  { id: "schlitten", w: "Schlitten", art: "der", paket: "Winter", vid: "SCHLITTEN", vidMund: "MUND_SCHLITTEN" },
+  { id: "tanne", w: "Tanne", art: "die", paket: "Winter", vid: "TANNE", vidMund: "MUND_TANNE" },
+  { id: "stern", w: "Stern", art: "der", paket: "Weihnachten", vid: "STERN", vidMund: "MUND_STERN" },
+  { id: "kerze", w: "Kerze", art: "die", paket: "Weihnachten", vid: "KERZE", vidMund: "MUND_KERZE" },
+  { id: "geschenk", w: "Geschenk", art: "das", paket: "Weihnachten", vid: "GESCHENK", vidMund: "MUND_GESCHENK" },
+  { id: "keks", w: "Keks", art: "der", paket: "Weihnachten", vid: "KEKS", vidMund: "MUND_KEKS" },
+  { id: "weihnachtsmann", w: "Weihnachtsmann", art: "der", paket: "Weihnachten", vid: "WEIHNACHTSMANN", vidMund: "MUND_WEIHNACHTSMANN" },
+  { id: "krippe", w: "Krippe", art: "die", paket: "Weihnachten", vid: "KRIPPE", vidMund: "MUND_KRIPPE" },
+  { id: "stall", w: "Stall", art: "der", paket: "Weihnachten", vid: "STALL", vidMund: "MUND_STALL" },
+  { id: "baby", w: "Baby", art: "das", paket: "Weihnachten", vid: "BABY", vidMund: "MUND_BABY" },
+  { id: "esel", w: "Esel", art: "der", paket: "Weihnachten", vid: "ESEL", vidMund: "MUND_ESEL" },
+  { id: "hirte", w: "Hirte", art: "der", paket: "Weihnachten", vid: "HIRTE", vidMund: "MUND_HIRTE" },
+  { id: "hund", w: "Hund", art: "der", paket: "Tiere", vid: "HUND", vidMund: "MUND_HUND" },
+  { id: "katze", w: "Katze", art: "die", paket: "Tiere", vid: "KATZE", vidMund: "MUND_KATZE" },
+  { id: "maus", w: "Maus", art: "die", paket: "Tiere", vid: "MAUS", vidMund: "MUND_MAUS" },
+  { id: "kuh", w: "Kuh", art: "die", paket: "Tiere", vid: "KUH", vidMund: "MUND_KUH" },
+  { id: "pferd", w: "Pferd", art: "das", paket: "Tiere", vid: "PFERD", vidMund: "MUND_PFERD" },
+  { id: "schaf", w: "Schaf", art: "das", paket: "Tiere", vid: "SCHAF", vidMund: "MUND_SCHAF" },
+  { id: "huhn", w: "Huhn", art: "das", paket: "Tiere", vid: "HUHN", vidMund: "MUND_HUHN" },
+  { id: "schwein", w: "Schwein", art: "das", paket: "Tiere", vid: "SCHWEIN", vidMund: "MUND_SCHWEIN" },
+  { id: "ente", w: "Ente", art: "die", paket: "Tiere", vid: "ENTE", vidMund: "MUND_ENTE" },
+  { id: "fisch", w: "Fisch", art: "der", paket: "Tiere", vid: "FISCH", vidMund: "MUND_FISCH" },
+  { id: "vogel", w: "Vogel", art: "der", paket: "Tiere", vid: "VOGEL", vidMund: "MUND_VOGEL" },
+  { id: "hase", w: "Hase", art: "der", paket: "Tiere", vid: "HASE", vidMund: "MUND_HASE" },
+  { id: "mama", w: "Mama", art: "die", paket: "Familie", vid: "MAMA", vidMund: "MUND_MAMA", gr: "frau" },
+  { id: "papa", w: "Papa", art: "der", paket: "Familie", vid: "PAPA", vidMund: "MUND_PAPA", gr: "mann" },
+  { id: "oma", w: "Oma", art: "die", paket: "Familie", vid: "OMA", vidMund: "MUND_OMA" },
+  { id: "opa", w: "Opa", art: "der", paket: "Familie", vid: "OPA", vidMund: "MUND_OPA" },
+  { id: "familie", w: "Familie", art: "die", paket: "Familie", vid: "FAMILIE", vidMund: "MUND_FAMILIE" },
+  { id: "kind", w: "Kind", art: "das", paket: "Familie", vid: "KIND", vidMund: "MUND_KIND", gr: "kind" },
+  { id: "junge", w: "Junge", art: "der", paket: "Familie", vid: "JUNGE", vidMund: "MUND_JUNGE", gr: "kind" },
+  { id: "maedchen", w: "Mädchen", art: "das", paket: "Familie", vid: "MAEDCHEN", vidMund: "MUND_MAEDCHEN", gr: "kind" },
+  { id: "frau", w: "Frau", art: "die", paket: "Familie", vid: "FRAU", vidMund: "MUND_FRAU", gr: "frau" },
+  { id: "mann", w: "Mann", art: "der", paket: "Familie", vid: "MANN", vidMund: "MUND_MANN", gr: "mann" },
+  { id: "bruder", w: "Bruder", art: "der", paket: "Familie", vid: "BRUDER", vidMund: "MUND_BRUDER", gr: "kind" },
+  { id: "schwester", w: "Schwester", art: "die", paket: "Familie", vid: "SCHWESTER", vidMund: "MUND_SCHWESTER", gr: "kind" },
+  { id: "freund", w: "Freund", art: "der", paket: "Familie", vid: "FREUND", vidMund: "MUND_FREUND", gr: "kind" },
+  { id: "lehrer", w: "Lehrer", art: "der", paket: "Familie", vid: "LEHRER", vidMund: "MUND_LEHRER" },
+  { id: "nachbar", w: "Nachbar", art: "der", paket: "Familie", vid: "NACHBAR", vidMund: "MUND_NACHBAR", gr: "mann" },
+  { id: "arm", w: "Arm", art: "der", paket: "Körper", vid: "ARM", vidMund: "MUND_ARM", gr: "hand" },
+  { id: "auge", w: "Auge", art: "das", paket: "Körper", vid: "AUGE", vidMund: "MUND_AUGE" },
+  { id: "bauch", w: "Bauch", art: "der", paket: "Körper", vid: "BAUCH", vidMund: "MUND_BAUCH" },
+  { id: "bein", w: "Bein", art: "das", paket: "Körper", vid: "BEIN", vidMund: "MUND_BEIN", gr: "bein" },
+  { id: "daumen", w: "Daumen", art: "der", paket: "Körper", vid: "DAUMEN", vidMund: "MUND_DAUMEN", gr: "hand" },
+  { id: "finger", w: "Finger", art: "der", paket: "Körper", vid: "FINGER", vidMund: "MUND_FINGER", gr: "hand" },
+  { id: "fuss", w: "Fuß", art: "der", paket: "Körper", vid: "FUSS", vidMund: "MUND_FUSS", gr: "bein" },
+  { id: "hals", w: "Hals", art: "der", paket: "Körper", vid: "HALS", vidMund: "MUND_HALS", gr: "kopf" },
+  { id: "hand", w: "Hand", art: "die", paket: "Körper", vid: "HAND", vidMund: "MUND_HAND", gr: "hand" },
+  { id: "kopf", w: "Kopf", art: "der", paket: "Körper", vid: "KOPF", vidMund: "MUND_KOPF", gr: "kopf" },
+  { id: "mund", w: "Mund", art: "der", paket: "Körper", vid: "MUND", vidMund: "MUND_MUND", gr: "mund" },
+  { id: "nase", w: "Nase", art: "die", paket: "Körper", vid: "NASE", vidMund: "MUND_NASE" },
+  { id: "ohr", w: "Ohr", art: "das", paket: "Körper", vid: "OHR", vidMund: "MUND_OHR" },
+  { id: "zunge", w: "Zunge", art: "die", paket: "Körper", vid: "ZUNGE", vidMund: "MUND_ZUNGE", gr: "mund" },
+  { id: "herz", w: "Herz", art: "das", paket: "Körper", vid: "HERZ", vidMund: "MUND_HERZ" },
+  { id: "knie", w: "Knie", art: "das", paket: "Körper", vid: "KNIE", vidMund: "MUND_KNIE", gr: "bein" },
+  { id: "zeh", w: "Zeh", art: "der", paket: "Körper", vid: "ZEH", vidMund: "MUND_ZEH", gr: "bein" },
+  { id: "hose", w: "Hose", art: "die", paket: "Kleidung", vid: "HOSE", vidMund: "MUND_HOSE", gr: "hose" },
+  { id: "jacke", w: "Jacke", art: "die", paket: "Kleidung", vid: "JACKE", vidMund: "MUND_JACKE", gr: "jacke" },
+  { id: "kleid", w: "Kleid", art: "das", paket: "Kleidung", vid: "KLEID", vidMund: "MUND_KLEID", gr: "kleid" },
+  { id: "rock", w: "Rock", art: "der", paket: "Kleidung", vid: "ROCK", vidMund: "MUND_ROCK", gr: "kleid" },
+  { id: "hemd", w: "Hemd", art: "das", paket: "Kleidung", vid: "HEMD", vidMund: "MUND_HEMD", gr: "hemd" },
+  { id: "socke", w: "Socke", art: "die", paket: "Kleidung", vid: "SOCKE", vidMund: "MUND_SOCKE" },
+  { id: "bluse", w: "Bluse", art: "die", paket: "Kleidung", vid: "BLUSE", vidMund: "MUND_BLUSE", gr: "hemd" },
+  { id: "mantel", w: "Mantel", art: "der", paket: "Kleidung", vid: "MANTEL", vidMund: "MUND_MANTEL", gr: "jacke" },
+  { id: "hut", w: "Hut", art: "der", paket: "Kleidung", vid: "HUT", vidMund: "MUND_HUT", gr: "hut" },
+  { id: "brille", w: "Brille", art: "die", paket: "Kleidung", vid: "BRILLE", vidMund: "MUND_BRILLE" },
+  { id: "guertel", w: "Gürtel", art: "der", paket: "Kleidung", vid: "GUERTEL", vidMund: "MUND_GUERTEL", gr: "hose" },
+  { id: "kappe", w: "Kappe", art: "die", paket: "Kleidung", vid: "KAPPE", vidMund: "MUND_KAPPE", gr: "hut" },
+  { id: "jeans", w: "Jeans", art: "die", paket: "Kleidung", vid: "JEANS", vidMund: "MUND_JEANS", gr: "hose" }
 ];
 
 /* ==========================================================================
@@ -954,7 +954,7 @@ function wortErgebnis(t, res) {
 }
 /* Auswahl: zuerst neue und geübte Wörter, dann fällige sichere, dann der Rest (jeweils gemischt) */
 function auswahl(ids, n) {
-  const rang = id => { const w = ws(id); return (w.s <= 1 ? 0 : faellig(w) ? 2 : 4) + (lesbar(id) ? 0 : 1); };   /* lesbare Wörter (Buchstabenstand) leicht bevorzugt */
+  const rang = id => { const w = ws(id); return (w.s <= 1 ? 0 : faellig(w) ? 2 : 4) + (lesbar(id) ? 0 : anfangBekannt(id) ? .5 : 1); };   /* lesbare Wörter bevorzugt, dann Wörter mit bekanntem Anfangsbuchstaben */
   return shuffle(ids).sort((a, b) => rang(a) - rang(b)).slice(0, n);
 }
 /* Pakete mit Bild-Code: nur freigeschaltete Pakete kommen in Wiederholen, Buchstaben und „Meine Wörter“ */
@@ -997,22 +997,37 @@ function ablenker(id, nachSchrift) {
   const gr = W[id].gr;   /* Verwechslungsgruppe (Mama/Frau, Hemd/Bluse, Finger/Daumen …): nie gemeinsam als Antworten */
   const rest = woerterVon(paketVon(id)).filter(x => x !== id && !(gr && W[x].gr === gr));
   if (!nachSchrift) return shuffle(rest).slice(0, 3);
+  /* Ablenker wachsen mit dem Buchstabenstand: Am Anfang unterscheiden sich die Wörter im (bekannten) Anfangsbuchstaben,
+     der Anfangsbuchstabe reicht also zum Lösen. Ab der Hälfte der Löwenzahn-Folge (stand ≥ ABLENKER_SCHWER) werden sie
+     schriftähnlich (Hund/Huhn/Hand) – dann muss das Kind das ganze Wort anschauen. */
+  const a0 = anfang(wortVon(id));
+  if (stand() < ABLENKER_SCHWER) {
+    const anders = rest.filter(x => anfang(wortVon(x)) !== a0), bekannt = anders.filter(anfangBekannt);
+    const topf = shuffle(bekannt).concat(shuffle(anders.filter(x => !anfangBekannt(x)))).concat(shuffle(rest.filter(x => !anders.includes(x))));
+    return topf.slice(0, 3);
+  }
   return rest.map(x => [x, aehnlich(wortVon(id), wortVon(x))]).sort((p, q) => q[1] - p[1]).slice(0, 3).map(p => p[0]);
 }
+
+const ABLENKER_SCHWER = 20;   /* Index in LZ (Au): etwa die Hälfte der Löwenzahn-Buchstaben */
+const anfang = w => faTeile(w)[0];   /* erste Handform des Fingeralphabets (sch, ch, ae … als eine) */
+const anfangBekannt = id => faEingefuehrt(anfang(wortVon(id)));
+/* Mund-Lupe: Mund-Ausschnitt aus dem Gebärdenvideo (vorläufig, bis eigene Mundbild-Aufnahmen vorliegen) */
+const mundLupe = id => hatVideo(W[id].vidMund) ? '<span class="mundlupe">' + signVid(W[id].vidMund, "") + '</span>' : "";
 
 /* ---------- Hilfen (nach dem 2. Fehler Pflicht) ---------- */
 function hilfeLangsam(ctx, id) {   /* Gebärde → Bild: Gebärde langsam und noch einmal */
   const v = W[id].vid;
   if (!hatVideo(v)) { ctx.waitHint(ICON.eye, "", 4000); return; }
   const vorher = VF.slow; VF.slow = true;
-  ctx.setShow(signVid(v, ""));
-  ctx.waitHint(SYM.hand, "Schau die Gebärde langsam an.", 6000);
+  ctx.setShow('<div class="zeile">' + signVid(v, "") + mundLupe(id) + '</div>');
+  ctx.waitHint(SYM.hand, "Schau die Gebärde langsam an – und auf den Mund.", 6000);
   setTimeout(() => { VF.slow = vorher; if (VF.el) VF.el.playbackRate = vorher ? .5 : 1; }, 6000);
 }
 function hilfeFinger(ctx, id, oben) {   /* Wort-Aufgaben: das Wort im Fingeralphabet (Brücke Handform → Buchstabe) */
   const v = faVid(wortVon(id)), n = faTeile(wortVon(id)).length;
   if (!hatVideo(v)) { ctx.setShow('<div class="zeile">' + oben + '<span class="anlaut">' + wortVon(id)[0] + '</span></div>'); ctx.waitHint(ICON.eye, "So fängt das Wort an.", 4000); return; }
-  ctx.setShow('<div class="zeile">' + oben + signVid(v, "") + '</div>');
+  ctx.setShow('<div class="zeile">' + oben + signVid(v, "") + mundLupe(id) + '</div>');
   ctx.waitHint(SYM.fa, "Schau das Fingeralphabet an.", Math.max(4000, n * 1100 + 800));
 }
 
@@ -1038,6 +1053,7 @@ function aufgabe(id, art) {
 function tasksFor(level, mid) {
   if (level === "buchstaben") {
     if (mid === "erkennen") return erkennenAufgaben(PRO_MISSION);
+    if (mid === "anfang") return anfangWoerter(PRO_MISSION).map(anfangAufgabe);
     return mid === "legen" ? legeWoerter(LEGE_N).map(legeAufgabe) : haendeAufgaben();
   }
   if (level === "wdh") return wiederholListe(PRO_MISSION).map(id => aufgabe(id, ["zeigen", "finden", "lesen"][Math.floor(Math.random() * 3)]));
@@ -1147,6 +1163,26 @@ function haendeAufgabe(id, silbe) {   /* geschriebenes Wort (oder Silbe) → mit
   };
   return t;
 }
+/* Anfangshandform: Bild + Gebärde → mit welcher Handform (welchem Buchstaben) fängt das Wort an?
+   Nur Wörter, deren Anfangsbuchstabe eingeführt ist (alle Pakete, freigeschaltete zuerst); Antworten nur eingeführte Buchstaben.
+   Antworten sind nur Handformen. Hilfe: das Schriftwort (erster Buchstabe → Handform übersetzen) und die Mund-Lupe;
+   das gefingerte Wort wäre schon die Lösung und kommt erst mit der Lösung. */
+function anfangWoerter(n) {
+  const alle = WORTE.map(x => x.id).filter(anfangBekannt), offen = alle.filter(PAKET_OFFEN), zu = alle.filter(id => !PAKET_OFFEN(id));
+  const a = auswahl(offen, Math.min(n, offen.length));
+  return a.concat(auswahl(zu, Math.min(n - a.length, zu.length)));
+}
+const anfangKachel = t => FA_BILD[t] ? '<img class="fab" src="' + FA_BILD[t] + '" alt="">' : '<span class="anfb">' + FA_NAME(t) + '</span>';   /* nur die Handform */
+function anfangAufgabe(id) {
+  const t0 = anfang(wortVon(id)), bekannt = FA_ALLE.filter(faEingefuehrt).filter(t => t !== t0);
+  const andere = shuffle(bekannt).slice(0, 3);
+  return {
+    prompt: symZeile("bild", "hand", "pfeil", "fa"), show: '<div class="zeile">' + bildKarte(id) + signVid(W[id].vid, "") + '</div>', layout: "anfang grid",
+    answers: shuffle([t0].concat(andere)).map(x => ({ v: x, html: anfangKachel(x) })), answer: t0,
+    hint: ctx => { ctx.setShow('<div class="zeile">' + wortGross(id) + mundLupe(id) + '</div>'); ctx.waitHint(SYM.wort, "So wird das Wort geschrieben.", 4500); },
+    sol: { show: '<div class="zeile">' + wortGross(id) + (FA_BILD[t0] ? '<img class="fagross" src="' + FA_BILD[t0] + '" alt="">' : "") + signVid(faVid(wortVon(id)), "") + '</div>', text: "" }
+  };
+}
 function erkennenAufgaben(n) {   /* Handform → Buchstabe; neu eingeführte Buchstaben kommen öfter */
   const bekannt = FA_ALLE.filter(faEingefuehrt);
   const gewicht = t => 1 + Math.max(0, LZ.indexOf(FA_LZ(t)) - stand() + 5);
@@ -1200,9 +1236,11 @@ function zaehle(st) { const n = [0, 0, 0, 0]; WORTE.forEach(x => { const s = wsV
 
 
 /* ---------- Freischaltung der Pakete per Bild-Code (Tafel) ----------
-   Winter, Weihnachten und Tiere sind offen (Stand zu Beginn der Erprobung). Neue Pakete: Code hier ergänzen. */
+   Alle Pakete haben einen Code; die Lehrkraft kann jedes Paket öffnen und schließen. Winter, Weihnachten und Tiere sind zu Beginn offen (PAKETE_START). Neue Pakete: Code hier ergänzen. */
+const PAKETE_START = ["winter", "weihnachten", "tiere"];
+function paketeStart(st) { if (!st.lwPakete) { PAKETE_START.forEach(id => { st.locksOpen[id] = true; }); st.lwPakete = 1; } }   /* einmalig je Gerät/Kind; danach entscheidet die Lehrkraft */
 const CODE_BILDER = ["stern", "herz", "fisch", "hut", "kerze", "auge"];
-const PAKET_CODE = { familie: ["herz", "hut", "auge"], koerper: ["auge", "fisch", "kerze"], kleidung: ["hut", "kerze", "stern"] };
+const PAKET_CODE = { winter: ["kerze", "auge", "hut"], weihnachten: ["stern", "fisch", "auge"], tiere: ["fisch", "stern", "herz"], familie: ["herz", "hut", "auge"], koerper: ["auge", "fisch", "kerze"], kleidung: ["hut", "kerze", "stern"] };
 const PAKET_LOCKS = Object.fromEntries(Object.entries(PAKET_CODE).map(([id, code]) => [id, {
   label: "Paket " + PAKETE.find(p => paketId(p) === id), switchLabel: "Paket " + PAKETE.find(p => paketId(p) === id) + " öffnen", missions: [], code,
   keys: CODE_BILDER.map(k => ({ id: k, html: '<img class="codebild" src="' + bildURL(k) + '" alt="">' }))
@@ -1256,7 +1294,7 @@ const APP = {
   errorWait: 5000, waitText: "Schau noch einmal genau.",
   hero: () => '<div class="herorow">' + ["schneemann", "stern", "katze"].map(bildImg).join("") + '</div>',
   levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, lock: PAKET_CODE[paketId(p)] ? paketId(p) : undefined, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["zeigen", "finden", "lesen"] }))
-    .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "haende", "legen"] }])
+    .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "anfang", "haende", "legen"] }])
     .concat([{ id: "wdh", marks: "", label: "Wiederholen", icons: () => '<span class="lvbild">' + SYM.kreis + '</span>', missions: ["mix"] }]),
   missions: {
     zeigen: { name: "Gebärde → Bild", icon: () => ikon("hand", "bild") },
@@ -1264,6 +1302,7 @@ const APP = {
     lesen: { name: "Wort → Bild", icon: () => ikon("wort", "bild") },
     erkennen: { name: "Handform → Buchstabe", icon: () => ikon("fa", "wort") },
     legen: { name: "Wort legen", icon: () => ikon("hand", "wort") },
+    anfang: { name: "Anfangshandform", icon: () => ikon("bild", "fa") },
     haende: { name: "Mit den Händen schreiben", icon: () => ikon("wort", "fa") },
     mix: { name: "Gemischt", icon: () => '<g transform="translate(40,40) scale(2.5)">' + innen(SYM.kreis) + '</g>' }
   },
@@ -1277,7 +1316,8 @@ const APP = {
     }
   },
   keepOnReset: ["bstand"],
-  missionOff: (l, m) => l === "buchstaben" && ((m === "erkennen" && FA_ALLE.filter(faEingefuehrt).length < 2) || (m === "legen" && !legeWoerter(1).length) || (m === "haende" && !haendeAufgaben().length)),
+  onState: paketeStart,
+  missionOff: (l, m) => l === "buchstaben" && ((m === "erkennen" && FA_ALLE.filter(faEingefuehrt).length < 2) || (m === "anfang" && (FA_ALLE.filter(faEingefuehrt).length < 2 || !anfangWoerter(1).length)) || (m === "legen" && !legeWoerter(1).length) || (m === "haende" && !haendeAufgaben().length)),
   missionOffText: "Mit den eingeführten Buchstaben geht das noch nicht.",
   locks: PAKET_LOCKS,
   classExtra: wortUebersicht,

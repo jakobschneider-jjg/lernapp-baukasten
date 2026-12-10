@@ -17,8 +17,8 @@ bilder = open(os.path.join(H, "src", "bilder.js"), encoding="utf-8").read()
 ohne = [r["id"] for r in zeilen if not re.search(r"\b" + r["id"] + r":\s*z\s*=>", bilder)]
 if ohne: sys.exit("Fehler: keine Zeichnung in src/bilder.js für: " + ", ".join(ohne))
 js = "/* Wortliste aus woerter.csv (automatisch) */\nconst WORTE = [\n" + ",\n".join(
-    '  { id: %s, w: %s, art: %s, paket: %s, vid: "%s"%s }' % (json.dumps(r["id"]), json.dumps(r["wort"], ensure_ascii=False), json.dumps(r["artikel"]),
-    json.dumps(r["paket"], ensure_ascii=False), r["id"].upper(), (", gr: " + json.dumps(r["gruppe"])) if r.get("gruppe") else "") for r in zeilen) + "\n];\n"
+    '  { id: %s, w: %s, art: %s, paket: %s, vid: "%s", vidMund: "MUND_%s"%s }' % (json.dumps(r["id"]), json.dumps(r["wort"], ensure_ascii=False), json.dumps(r["artikel"]),
+    json.dumps(r["paket"], ensure_ascii=False), r["id"].upper(), r["id"].upper(), (", gr: " + json.dumps(r["gruppe"])) if r.get("gruppe") else "") for r in zeilen) + "\n];\n"
 teile = [open(os.path.join(R, "frei", n), encoding="utf-8").read() for n in ("rough.js", "kreide.js")] + [js, bilder, open(os.path.join(H, "src", "app.js"), encoding="utf-8").read()]
 out = "/* AUTOMATISCH ERZEUGT aus frei/rough.js, frei/kreide.js, woerter.csv, src/bilder.js, src/app.js – nicht von Hand ändern (zusammensetzen.py) */\n" + "\n".join(teile)
 open(os.path.join(H, "content.js"), "w", encoding="utf-8").write(out)

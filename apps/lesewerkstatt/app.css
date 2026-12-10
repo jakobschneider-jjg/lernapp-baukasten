@@ -113,3 +113,8 @@ img.codebild{width:100%;max-width:110px;height:auto;display:block;margin:auto}
 .wuetab small{display:block;font-size:11px;color:#a8352e}
 .wd{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:middle;border:1px solid #9aa6b6}
 .wd.s0{background:#fff}.wd.s1{background:#f2c84b}.wd.s2{background:#7cc48f}.wd.s3{background:#157a44}
+/* Anfangshandform und Mund-Lupe */
+.answers.anfang .ans{display:flex;flex-direction:column;align-items:center;padding:6px}
+.answers.anfang img.fab{max-width:150px}
+.anfb{font-size:30px;line-height:1.1;margin-top:4px}
+.mundlupe .pvid{border-radius:50% / 40%;overflow:hidden}

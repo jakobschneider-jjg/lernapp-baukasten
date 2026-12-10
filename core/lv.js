@@ -9,6 +9,7 @@ let S = DEFAULT_STATE();
 function applyState(o) {
   const d = DEFAULT_STATE(); S = Object.assign(d, (o && typeof o === "object") ? o : {});
   ["prog", "opened", "stats", "locksOpen", "errs"].forEach(k => { if (!S[k] || typeof S[k] !== "object") S[k] = {}; });
+  if (APP.onState) APP.onState(S);   /* optional: App-eigene Vorgaben nach jedem Laden/Zurücksetzen (z. B. Pakete, die zu Beginn offen sind) */
 }
 const STORE_KEY = () => "lernapp-" + APP.id;
 
@@ -96,15 +97,15 @@ function lvInit() {
     if (type === "sendClassAnswerData") { if (LV.mode === "class") onClassData(d.data, d.error); return; }
   });
   document.body.classList.add("lv-" + LV.mode);
-  if (LV.mode === "local") { try { const r = localStorage.getItem(STORE_KEY()); if (r) applyState(JSON.parse(r)); } catch (e) { } LV.loaded = true; go("start"); return; }
+  if (LV.mode === "local") { try { const r = localStorage.getItem(STORE_KEY()); applyState(r ? JSON.parse(r) : {}); } catch (e) { applyState({}); } LV.loaded = true; go("start"); return; }
   lvSend({ type: "setDialogSize", size: "max" });
-  if (LV.mode === "preview") { LV.loaded = true; renderLvStatus(); go("start"); return; }
+  if (LV.mode === "preview") { if (APP.onState) APP.onState(S); LV.loaded = true; renderLvStatus(); go("start"); return; }
   if (LV.mode === "class") { go("lvclass"); requestClass(); return; }
   go("loading");
   lvSend({ type: "getAnswerData" });
   LV.loadTimer = setTimeout(() => { /* keine Antwort: weiterarbeiten, aber nichts überschreiben */
     if (LV.loaded) return;
     if (LV.mode === "studentReview") { $("loadMsg").textContent = "LearningView hat keinen Lernstand geliefert."; return; }
-    LV.loaded = true; LV.fallback = true; renderLvStatus(); go("start");
+    if (APP.onState) APP.onState(S); LV.loaded = true; LV.fallback = true; renderLvStatus(); go("start");
   }, 8000);
 }

@@ -32,7 +32,7 @@ function wortErgebnis(t, res) {
 }
 /* Auswahl: zuerst neue und geübte Wörter, dann fällige sichere, dann der Rest (jeweils gemischt) */
 function auswahl(ids, n) {
-  const rang = id => { const w = ws(id); return (w.s <= 1 ? 0 : faellig(w) ? 2 : 4) + (lesbar(id) ? 0 : 1); };   /* lesbare Wörter (Buchstabenstand) leicht bevorzugt */
+  const rang = id => { const w = ws(id); return (w.s <= 1 ? 0 : faellig(w) ? 2 : 4) + (lesbar(id) ? 0 : anfangBekannt(id) ? .5 : 1); };   /* lesbare Wörter bevorzugt, dann Wörter mit bekanntem Anfangsbuchstaben */
   return shuffle(ids).sort((a, b) => rang(a) - rang(b)).slice(0, n);
 }
 /* Pakete mit Bild-Code: nur freigeschaltete Pakete kommen in Wiederholen, Buchstaben und „Meine Wörter“ */
@@ -75,22 +75,37 @@ function ablenker(id, nachSchrift) {
   const gr = W[id].gr;   /* Verwechslungsgruppe (Mama/Frau, Hemd/Bluse, Finger/Daumen …): nie gemeinsam als Antworten */
   const rest = woerterVon(paketVon(id)).filter(x => x !== id && !(gr && W[x].gr === gr));
   if (!nachSchrift) return shuffle(rest).slice(0, 3);
+  /* Ablenker wachsen mit dem Buchstabenstand: Am Anfang unterscheiden sich die Wörter im (bekannten) Anfangsbuchstaben,
+     der Anfangsbuchstabe reicht also zum Lösen. Ab der Hälfte der Löwenzahn-Folge (stand ≥ ABLENKER_SCHWER) werden sie
+     schriftähnlich (Hund/Huhn/Hand) – dann muss das Kind das ganze Wort anschauen. */
+  const a0 = anfang(wortVon(id));
+  if (stand() < ABLENKER_SCHWER) {
+    const anders = rest.filter(x => anfang(wortVon(x)) !== a0), bekannt = anders.filter(anfangBekannt);
+    const topf = shuffle(bekannt).concat(shuffle(anders.filter(x => !anfangBekannt(x)))).concat(shuffle(rest.filter(x => !anders.includes(x))));
+    return topf.slice(0, 3);
+  }
   return rest.map(x => [x, aehnlich(wortVon(id), wortVon(x))]).sort((p, q) => q[1] - p[1]).slice(0, 3).map(p => p[0]);
 }
+
+const ABLENKER_SCHWER = 20;   /* Index in LZ (Au): etwa die Hälfte der Löwenzahn-Buchstaben */
+const anfang = w => faTeile(w)[0];   /* erste Handform des Fingeralphabets (sch, ch, ae … als eine) */
+const anfangBekannt = id => faEingefuehrt(anfang(wortVon(id)));
+/* Mund-Lupe: Mund-Ausschnitt aus dem Gebärdenvideo (vorläufig, bis eigene Mundbild-Aufnahmen vorliegen) */
+const mundLupe = id => hatVideo(W[id].vidMund) ? '<span class="mundlupe">' + signVid(W[id].vidMund, "") + '</span>' : "";
 
 /* ---------- Hilfen (nach dem 2. Fehler Pflicht) ---------- */
 function hilfeLangsam(ctx, id) {   /* Gebärde → Bild: Gebärde langsam und noch einmal */
   const v = W[id].vid;
   if (!hatVideo(v)) { ctx.waitHint(ICON.eye, "", 4000); return; }
   const vorher = VF.slow; VF.slow = true;
-  ctx.setShow(signVid(v, ""));
-  ctx.waitHint(SYM.hand, "Schau die Gebärde langsam an.", 6000);
+  ctx.setShow('<div class="zeile">' + signVid(v, "") + mundLupe(id) + '</div>');
+  ctx.waitHint(SYM.hand, "Schau die Gebärde langsam an – und auf den Mund.", 6000);
   setTimeout(() => { VF.slow = vorher; if (VF.el) VF.el.playbackRate = vorher ? .5 : 1; }, 6000);
 }
 function hilfeFinger(ctx, id, oben) {   /* Wort-Aufgaben: das Wort im Fingeralphabet (Brücke Handform → Buchstabe) */
   const v = faVid(wortVon(id)), n = faTeile(wortVon(id)).length;
   if (!hatVideo(v)) { ctx.setShow('<div class="zeile">' + oben + '<span class="anlaut">' + wortVon(id)[0] + '</span></div>'); ctx.waitHint(ICON.eye, "So fängt das Wort an.", 4000); return; }
-  ctx.setShow('<div class="zeile">' + oben + signVid(v, "") + '</div>');
+  ctx.setShow('<div class="zeile">' + oben + signVid(v, "") + mundLupe(id) + '</div>');
   ctx.waitHint(SYM.fa, "Schau das Fingeralphabet an.", Math.max(4000, n * 1100 + 800));
 }
 
@@ -116,6 +131,7 @@ function aufgabe(id, art) {
 function tasksFor(level, mid) {
   if (level === "buchstaben") {
     if (mid === "erkennen") return erkennenAufgaben(PRO_MISSION);
+    if (mid === "anfang") return anfangWoerter(PRO_MISSION).map(anfangAufgabe);
     return mid === "legen" ? legeWoerter(LEGE_N).map(legeAufgabe) : haendeAufgaben();
   }
   if (level === "wdh") return wiederholListe(PRO_MISSION).map(id => aufgabe(id, ["zeigen", "finden", "lesen"][Math.floor(Math.random() * 3)]));
@@ -225,6 +241,26 @@ function haendeAufgabe(id, silbe) {   /* geschriebenes Wort (oder Silbe) → mit
   };
   return t;
 }
+/* Anfangshandform: Bild + Gebärde → mit welcher Handform (welchem Buchstaben) fängt das Wort an?
+   Nur Wörter, deren Anfangsbuchstabe eingeführt ist (alle Pakete, freigeschaltete zuerst); Antworten nur eingeführte Buchstaben.
+   Antworten sind nur Handformen. Hilfe: das Schriftwort (erster Buchstabe → Handform übersetzen) und die Mund-Lupe;
+   das gefingerte Wort wäre schon die Lösung und kommt erst mit der Lösung. */
+function anfangWoerter(n) {
+  const alle = WORTE.map(x => x.id).filter(anfangBekannt), offen = alle.filter(PAKET_OFFEN), zu = alle.filter(id => !PAKET_OFFEN(id));
+  const a = auswahl(offen, Math.min(n, offen.length));
+  return a.concat(auswahl(zu, Math.min(n - a.length, zu.length)));
+}
+const anfangKachel = t => FA_BILD[t] ? '<img class="fab" src="' + FA_BILD[t] + '" alt="">' : '<span class="anfb">' + FA_NAME(t) + '</span>';   /* nur die Handform */
+function anfangAufgabe(id) {
+  const t0 = anfang(wortVon(id)), bekannt = FA_ALLE.filter(faEingefuehrt).filter(t => t !== t0);
+  const andere = shuffle(bekannt).slice(0, 3);
+  return {
+    prompt: symZeile("bild", "hand", "pfeil", "fa"), show: '<div class="zeile">' + bildKarte(id) + signVid(W[id].vid, "") + '</div>', layout: "anfang grid",
+    answers: shuffle([t0].concat(andere)).map(x => ({ v: x, html: anfangKachel(x) })), answer: t0,
+    hint: ctx => { ctx.setShow('<div class="zeile">' + wortGross(id) + mundLupe(id) + '</div>'); ctx.waitHint(SYM.wort, "So wird das Wort geschrieben.", 4500); },
+    sol: { show: '<div class="zeile">' + wortGross(id) + (FA_BILD[t0] ? '<img class="fagross" src="' + FA_BILD[t0] + '" alt="">' : "") + signVid(faVid(wortVon(id)), "") + '</div>', text: "" }
+  };
+}
 function erkennenAufgaben(n) {   /* Handform → Buchstabe; neu eingeführte Buchstaben kommen öfter */
   const bekannt = FA_ALLE.filter(faEingefuehrt);
   const gewicht = t => 1 + Math.max(0, LZ.indexOf(FA_LZ(t)) - stand() + 5);
@@ -278,9 +314,11 @@ function zaehle(st) { const n = [0, 0, 0, 0]; WORTE.forEach(x => { const s = wsV
 
 
 /* ---------- Freischaltung der Pakete per Bild-Code (Tafel) ----------
-   Winter, Weihnachten und Tiere sind offen (Stand zu Beginn der Erprobung). Neue Pakete: Code hier ergänzen. */
+   Alle Pakete haben einen Code; die Lehrkraft kann jedes Paket öffnen und schließen. Winter, Weihnachten und Tiere sind zu Beginn offen (PAKETE_START). Neue Pakete: Code hier ergänzen. */
+const PAKETE_START = ["winter", "weihnachten", "tiere"];
+function paketeStart(st) { if (!st.lwPakete) { PAKETE_START.forEach(id => { st.locksOpen[id] = true; }); st.lwPakete = 1; } }   /* einmalig je Gerät/Kind; danach entscheidet die Lehrkraft */
 const CODE_BILDER = ["stern", "herz", "fisch", "hut", "kerze", "auge"];
-const PAKET_CODE = { familie: ["herz", "hut", "auge"], koerper: ["auge", "fisch", "kerze"], kleidung: ["hut", "kerze", "stern"] };
+const PAKET_CODE = { winter: ["kerze", "auge", "hut"], weihnachten: ["stern", "fisch", "auge"], tiere: ["fisch", "stern", "herz"], familie: ["herz", "hut", "auge"], koerper: ["auge", "fisch", "kerze"], kleidung: ["hut", "kerze", "stern"] };
 const PAKET_LOCKS = Object.fromEntries(Object.entries(PAKET_CODE).map(([id, code]) => [id, {
   label: "Paket " + PAKETE.find(p => paketId(p) === id), switchLabel: "Paket " + PAKETE.find(p => paketId(p) === id) + " öffnen", missions: [], code,
   keys: CODE_BILDER.map(k => ({ id: k, html: '<img class="codebild" src="' + bildURL(k) + '" alt="">' }))
@@ -334,7 +372,7 @@ const APP = {
   errorWait: 5000, waitText: "Schau noch einmal genau.",
   hero: () => '<div class="herorow">' + ["schneemann", "stern", "katze"].map(bildImg).join("") + '</div>',
   levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, lock: PAKET_CODE[paketId(p)] ? paketId(p) : undefined, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["zeigen", "finden", "lesen"] }))
-    .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "haende", "legen"] }])
+    .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "anfang", "haende", "legen"] }])
     .concat([{ id: "wdh", marks: "", label: "Wiederholen", icons: () => '<span class="lvbild">' + SYM.kreis + '</span>', missions: ["mix"] }]),
   missions: {
     zeigen: { name: "Gebärde → Bild", icon: () => ikon("hand", "bild") },
@@ -342,6 +380,7 @@ const APP = {
     lesen: { name: "Wort → Bild", icon: () => ikon("wort", "bild") },
     erkennen: { name: "Handform → Buchstabe", icon: () => ikon("fa", "wort") },
     legen: { name: "Wort legen", icon: () => ikon("hand", "wort") },
+    anfang: { name: "Anfangshandform", icon: () => ikon("bild", "fa") },
     haende: { name: "Mit den Händen schreiben", icon: () => ikon("wort", "fa") },
     mix: { name: "Gemischt", icon: () => '<g transform="translate(40,40) scale(2.5)">' + innen(SYM.kreis) + '</g>' }
   },
@@ -355,7 +394,8 @@ const APP = {
     }
   },
   keepOnReset: ["bstand"],
-  missionOff: (l, m) => l === "buchstaben" && ((m === "erkennen" && FA_ALLE.filter(faEingefuehrt).length < 2) || (m === "legen" && !legeWoerter(1).length) || (m === "haende" && !haendeAufgaben().length)),
+  onState: paketeStart,
+  missionOff: (l, m) => l === "buchstaben" && ((m === "erkennen" && FA_ALLE.filter(faEingefuehrt).length < 2) || (m === "anfang" && (FA_ALLE.filter(faEingefuehrt).length < 2 || !anfangWoerter(1).length)) || (m === "legen" && !legeWoerter(1).length) || (m === "haende" && !haendeAufgaben().length)),
   missionOffText: "Mit den eingeführten Buchstaben geht das noch nicht.",
   locks: PAKET_LOCKS,
   classExtra: wortUebersicht,
