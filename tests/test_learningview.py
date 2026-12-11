@@ -75,6 +75,7 @@ async def main():
         ch = await fr.evaluate("APP.levels[0].missions.filter(m=>{const t=APP.buildTasks(APP.levels[0].id,m)[0];return t&&t.answers&&!t.build&&!t.custom})")
         M1, M2 = ch[0], (ch[1] if len(ch) > 1 else ch[0])  # nur Auswahl-Missionen; gibt es nur eine, wird sie zweimal gespielt
         n2 = await fr.evaluate("sizeOf(APP.levels[0].id, %r)" % M2)
+        await fr.evaluate("(APP.sternfrei || []).forEach(m => { if (levelDef(%r).missions.includes(m)) prog(%r, m).done = true; })" % (L0, L0))   # Pflicht-Einstiege ohne Sterne (z. B. Lernkarten)
         await fr.click("[data-l=%s]" % L0); await play(fr, M1, wrong_first=True); await play(fr, M2)
         await pg.wait_for_timeout(5000)
         st = json.loads(await pg.evaluate("STORE"))
@@ -101,6 +102,7 @@ async def main():
 
         print("C Speicherfehler → neuer Versuch")
         b, pg, fr, errs = await open_lv(p, {"mode": "student", "saveFailOnce": True}); await pg.wait_for_timeout(500)
+        await fr.evaluate("(APP.sternfrei || []).forEach(m => { if (levelDef(%r).missions.includes(m)) prog(%r, m).done = true; })" % (L0, L0))   # Pflicht-Einstiege ohne Sterne (z. B. Lernkarten)
         await fr.click("[data-l=%s]" % L0); await play(fr, M2); await pg.wait_for_timeout(900)
         c("C Fehler angezeigt", await fr.evaluate("LV.statusCode") == "SAVE_FAILED")
         await pg.wait_for_timeout(7000)
@@ -140,6 +142,7 @@ async def main():
 
         print("F Vorschau")
         b, pg, fr, errs = await open_lv(p, {"mode": "preview"}); await pg.wait_for_timeout(400)
+        await fr.evaluate("(APP.sternfrei || []).forEach(m => { if (levelDef(%r).missions.includes(m)) prog(%r, m).done = true; })" % (L0, L0))   # Pflicht-Einstiege ohne Sterne (z. B. Lernkarten)
         await fr.click("[data-l=%s]" % L0); await play(fr, M2); await pg.wait_for_timeout(2500)
         t = await types(pg)
         c("F speichert nicht, sendet kein Ergebnis", "saveAnswerData" not in t and "result" not in t, t)

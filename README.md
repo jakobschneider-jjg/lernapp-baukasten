@@ -131,6 +131,7 @@ Haken für Apps mit eigenem Aufbau (alle optional, Beispiel: `apps/weihnachten-i
 * `sterne3: true` – je Mission bis zu 3 Sterne nach Anteil ohne Hilfe gelöst (beste Runde): ab 90 % → 3, ab 70 % → 2, sonst 1 (wie Einmaleins-Expedition); Stufensummen, Klassenübersicht und Fertig-Seite zählen diese Sterne.
 * `missionOff(level, mid)` – liefert `true`, wenn eine Mission gerade keine Aufgaben hat (z. B. noch kein lesbares Wort): Kachel grau mit Schloss, Tippen zeigt `missionOffText`. Gibt `buildTasks` eine leere Liste zurück, startet die Mission nicht.
 * `onState(S)` – wird nach jedem Laden und Zurücksetzen des Lernstands aufgerufen (auch Vorschau und neues Gerät), z. B. um Pakete einmalig zu öffnen.
+* `sternfrei: ["mid", …]` – Missionen ohne Sterne (z. B. Lernkarten); erledigt zeigt die Kachel einen Haken. Aufgaben mit `ansehen: true` werden ohne Bewertung, Stern und Statistik abgeschlossen (`ctx.good`). `missionOffText` darf eine Funktion `(level, mid)` sein.
 * `renderStart(el)` – eigene Startseite (z. B. Kalender) statt der Stufen-Knöpfe.
 * `route(id)` / `onScreen(id)` – Bildschirmwechsel umleiten (z. B. `"map"` auf einen eigenen Bildschirm) und eigene Bildschirme zeichnen.
 * `score(S)` – eigener Kachel-Wert (0–1); `reached(S)` – eigener Text in der Spalte „Stand“ der Klassenübersicht.

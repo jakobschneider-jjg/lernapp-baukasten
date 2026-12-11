@@ -118,3 +118,8 @@ img.codebild{width:100%;max-width:110px;height:auto;display:block;margin:auto}
 .answers.anfang img.fab{max-width:150px}
 .anfb{font-size:30px;line-height:1.1;margin-top:4px}
 .mundlupe .pvid{border-radius:50% / 40%;overflow:hidden}
+/* Lernkarten */
+.answers.karte{display:flex;justify-content:center;align-items:center}
+.lkarte{width:min(100%,320px);min-height:220px;display:grid;place-items:center;background:#fffdf6;border:3px dashed #9aa6b6;border-radius:18px}
+.lkdreh svg{width:90px;height:90px}
+.lkrueck{display:flex;flex-direction:column;align-items:center;gap:10px}

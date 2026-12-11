@@ -301,3 +301,6 @@ img.mini,.signph.mini{height:44px;min-height:44px;min-width:44px;border-radius:6
 
 /* APP.missionOff: Mission vorübergehend ohne Aufgaben */
 .mission.off{opacity:.5;filter:grayscale(.6)}
+
+/* sternfreie Mission erledigt (z. B. Lernkarten) */
+.sfrei{display:inline-block;width:28px;height:28px;color:#157a44}.sfrei svg{width:100%;height:100%}

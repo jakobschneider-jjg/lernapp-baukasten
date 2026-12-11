@@ -15,7 +15,8 @@ function prog(level, mid) { S.prog[level] = S.prog[level] || {}; S.prog[level][m
 /* APP.sterne3 (wie Einmaleins-Expedition, Dez. 2026): je Mission bis zu 3 Sterne nach dem Anteil der Aufgaben, die in der
    besten Runde ohne Hilfe gelöst wurden: ab 90 % → 3, ab 70 % → 2, sonst 1. Stufen-Summen zählen dann diese Sterne. */
 function sterne3(stars, total) { if (!total) return 0; const r = stars / total; return r >= .9 ? 3 : r >= .7 ? 2 : 1; }
-function mStars(st, l, m) { const p = ((st.prog || {})[l] || {})[m]; if (!p || !p.done) return 0; return APP.sterne3 ? sterne3(p.stars || 0, p.total || sizeOf(l, m)) : (p.stars || 0); }
+const sternfrei = m => !!(APP.sternfrei && APP.sternfrei.includes(m));   /* APP.sternfrei: Missionen ohne Sterne (z. B. Lernkarten) */
+function mStars(st, l, m) { const p = ((st.prog || {})[l] || {})[m]; if (!p || !p.done || sternfrei(m)) return 0; return APP.sterne3 ? sterne3(p.stars || 0, p.total || sizeOf(l, m)) : (p.stars || 0); }
 function sterneHtml(n, max) { let h = ""; for (let i = 0; i < (max || 3); i++) h += '<b class="' + (i < n ? "on" : "") + '">★</b>'; return '<span class="s3">' + h + '</span>'; }
 function starsOf(st, l) {
   if (APP.sterne3) return levelDef(l).missions.reduce((a, m) => a + mStars(st, l, m), 0);
@@ -23,7 +24,7 @@ function starsOf(st, l) {
 }
 function badgesOf(st, l) { const p = (st.prog || {})[l] || {}; return levelDef(l).missions.filter(m => p[m] && p[m].done).length; }
 function totalStars(l) { return starsOf(S, l); }
-function levelTotalAll(l) { return APP.sterne3 ? levelDef(l).missions.length * 3 : levelDef(l).missions.reduce((a, m) => a + sizeOf(l, m), 0); }
+function levelTotalAll(l) { return APP.sterne3 ? levelDef(l).missions.filter(m => !sternfrei(m)).length * 3 : levelDef(l).missions.reduce((a, m) => a + sizeOf(l, m), 0); }
 
 /* Freischalt-Codes (z. B. „Netz-Schlüssel“): Missionen bleiben gesperrt, bis der Code eingegeben ist */
 function lockOf(mid) { const L = APP.locks || {}; for (const id in L) if (L[id].missions.includes(mid)) return id; return null; }
@@ -110,12 +111,12 @@ function renderMap() {
   $("mapStars").textContent = totalStars(S.level);
   $("missions").innerHTML = L.missions.map(mid => {
     const m = APP.missions[mid], p = prog(S.level, mid), n = sizeOf(S.level, mid), lk = isLocked(mid);
-    let dots = ""; if (APP.sterne3) dots = sterneHtml(mStars(S, S.level, mid)); else for (let k = 0; k < n; k++) dots += '<span class="dot ' + (k < p.stars ? "s" : "") + '"></span>';
+    let dots = ""; if (sternfrei(mid)) dots = p.done ? '<span class="sfrei">' + ICON.ok + '</span>' : ""; else if (APP.sterne3) dots = sterneHtml(mStars(S, S.level, mid)); else for (let k = 0; k < n; k++) dots += '<span class="dot ' + (k < p.stars ? "s" : "") + '"></span>';
     const off = !lk && APP.missionOff && APP.missionOff(S.level, mid);   /* APP.missionOff(level, mid): Mission gerade ohne mögliche Aufgaben (z. B. noch kein lesbares Wort) */
     return '<button class="mission card ' + (p.done ? "done" : "") + (lk ? " locked" : "") + (off ? " off" : "") + '" data-m="' + mid + '">' + (lk || off ? '<span class="lockov">' + ICON.lock + '</span>' : "")
       + '<span class="badge">' + badgeSVG(mid) + '</span><svg class="ico" viewBox="0 0 200 200">' + m.icon() + '</svg><span class="mname">' + m.name + '</span><span class="prog">' + dots + '</span></button>';
   }).join("");
-  $("missions").querySelectorAll(".mission").forEach(b => b.onclick = () => b.classList.contains("locked") ? openLock(lockOf(b.dataset.m)) : b.classList.contains("off") ? toast(APP.missionOffText || "Diese Mission geht noch nicht.") : startMission(b.dataset.m));
+  $("missions").querySelectorAll(".mission").forEach(b => b.onclick = () => b.classList.contains("locked") ? openLock(lockOf(b.dataset.m)) : b.classList.contains("off") ? toast(offText(b.dataset.m)) : startMission(b.dataset.m));
   const g = $("goal");
   if (nxt) {
     const have = totalStars(S.level), nd = need(S.level), pc = Math.min(100, Math.round(have / Math.max(1, nd) * 100)), open = unlocked(nxt);
@@ -136,7 +137,8 @@ function renderMap() {
 
 /* ---------- Mission und Aufgaben ---------- */
 let M = null;
-function startMission(mid) { const tasks = APP.buildTasks(S.level, mid); if (!tasks || !tasks.length) { toast(APP.missionOffText || "Diese Mission geht noch nicht."); return; } M = { mid, tasks, base: tasks.length, i: 0, stars: 0, res: [], err: 0, errT: {} }; go("task"); renderTask(); }
+function offText(mid) { const t = APP.missionOffText; return (typeof t === "function" ? t(S.level, mid) : t) || "Diese Mission geht noch nicht."; }
+function startMission(mid) { const tasks = APP.buildTasks(S.level, mid); if (!tasks || !tasks.length) { toast(offText(mid)); return; } M = { mid, tasks, base: tasks.length, i: 0, stars: 0, res: [], err: 0, errT: {} }; go("task"); renderTask(); }
 function renderDots() {
   $("pdots").innerHTML = M.tasks.map((t, i) => { const r = M.res[i]; return '<span class="dot ' + (r === "s" ? "s" : r === "d" ? "d" : r === "r" ? "r" : r === "h" ? "h" : "") + (t.again ? " again" : "") + '" style="' + (i === M.i ? "outline:3px solid var(--accent);outline-offset:2px" : "") + '"></span>'; }).join("");
   $("taskStars").textContent = APP.sterne3 ? M.stars : totalStars(S.level) + M.stars;   /* sterne3: Sterne dieser Runde */
@@ -171,6 +173,11 @@ function renderTask() {
     }
   }
   function good(node) {
+    if (t.ansehen) {   /* t.ansehen: Anschau-Aufgabe (z. B. Lernkarte) – ohne Stern, ohne Statistik, ohne „Richtig!“ */
+      M.locked = true; M.res[M.i] = "r"; renderDots();
+      if (APP.onTaskResult) APP.onTaskResult(t, "v", 0);
+      showFb("good", '<span class="fbicon">' + ICON.ok + '</span><span class="grow">' + (t.goodText || "") + '</span>'); return;
+    }
     node.classList.add("right"); M.locked = true; clearTimeout(M.wt); ans.classList.remove("locked", "dim");
     const star = !t.again && !(flow3 && tries >= 2); /* Stufen-Ablauf: nach der Pflicht-Hilfe gelöst = ohne Stern */
     if (!t.again) { if (star) M.stars++; M.res[M.i] = star ? "s" : "h"; const st = stat(S.level); st.n++; if (tries === 0) st.first++; } else M.res[M.i] = "r";
@@ -274,8 +281,9 @@ function nextTask() {
   const p = prog(S.level, M.mid); p.total = M.base; p.stars = Math.max(p.stars, M.stars); p.done = true; save(); sendScore();
   $("doneUnlock").innerHTML = (nxt && !before && unlocked(nxt)) ? '<div class="unlockmsg">' + ICON.unlock + '<span class="marks">' + (levelDef(nxt).marks || "") + '</span>' + levelDef(nxt).label + ' ist frei!</div>' : "";
   $("doneBadge").innerHTML = badgeSVG(M.mid, true); $("doneStars").textContent = M.stars + " / " + M.base;
-  const d3 = $("done3"); if (d3) { d3.innerHTML = APP.sterne3 ? sterneHtml(sterne3(M.stars, M.base)) : ""; d3.style.display = APP.sterne3 ? "" : "none"; }
-  if (APP.sterne3) document.querySelector("#done .starcount").style.display = "none";
+  const frei = sternfrei(M.mid), d3 = $("done3");
+  if (d3) { d3.innerHTML = APP.sterne3 && !frei ? sterneHtml(sterne3(M.stars, M.base)) : ""; d3.style.display = APP.sterne3 && !frei ? "" : "none"; }
+  document.querySelector("#done .starcount").style.display = APP.sterne3 || frei ? "none" : "";
   go("done"); confetti(140);
   /* optionaler Haken für Apps: perfect = alle Aufgaben im 1. Versuch */
   if (APP.onMissionDone) APP.onMissionDone({ level: S.level, mid: M.mid, perfect: !M.err, errs: M.errT });

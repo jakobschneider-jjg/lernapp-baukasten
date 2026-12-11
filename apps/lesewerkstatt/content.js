@@ -1050,6 +1050,26 @@ function aufgabe(id, art) {
     hint: ctx => hilfeFinger(ctx, id, wortGross(id)), sol: loes
   };
 }
+/* Lernkarten (Rückmeldung Erprobung Kl. 2, 12/2026): Einstieg in jedes Paket, ein Durchgang durch alle Wörter.
+   Vorderseite Bild + Gebärde, antippen dreht die Karte: Schriftwort + Fingeralphabet. Ohne Bewertung (t.ansehen),
+   ohne Sterne; die Übungen des Pakets öffnen sich, wenn die Karten einmal durchgesehen sind. */
+const kartenGesehen = l => !!(((S.prog || {})[l] || {}).karten || {}).done;
+function lernkarte(id) {
+  return {
+    ansehen: true, prompt: symZeile("bild", "hand", "pfeil", "wort"), show: '<div class="zeile">' + bildKarte(id) + signVid(W[id].vid, "") + '</div>', layout: "karte",
+    custom: {
+      render: ctx => {
+        const b = document.createElement("button"); b.className = "ans lkarte"; b.innerHTML = '<span class="lkdreh">' + SYM.wort + '</span>';
+        b.onclick = () => {
+          if (ctx.busy()) return;
+          ctx.answers.innerHTML = '<div class="lkrueck">' + wortGross(id) + signVid(faVid(wortVon(id)), "") + '</div>';
+          ctx.good(ctx.answers.firstChild);
+        };
+        ctx.answers.appendChild(b);
+      }
+    }
+  };
+}
 function tasksFor(level, mid) {
   if (level === "buchstaben") {
     if (mid === "erkennen") return erkennenAufgaben(PRO_MISSION);
@@ -1058,6 +1078,7 @@ function tasksFor(level, mid) {
   }
   if (level === "wdh") return wiederholListe(PRO_MISSION).map(id => aufgabe(id, ["zeigen", "finden", "lesen"][Math.floor(Math.random() * 3)]));
   const ids = woerterVon(level);
+  if (mid === "karten") return shuffle(ids.slice()).map(lernkarte);   /* alle Wörter des Pakets */
   return auswahl(ids, Math.min(PRO_MISSION, ids.length)).map(id => aufgabe(id, mid));
 }
 
@@ -1293,10 +1314,11 @@ const APP = {
   sterne3: true,   /* Erprobung Dez. 2026: Sterne wie in der Einmaleins-Expedition (Kinder kennen es) */
   errorWait: 5000, waitText: "Schau noch einmal genau.",
   hero: () => '<div class="herorow">' + ["schneemann", "stern", "katze"].map(bildImg).join("") + '</div>',
-  levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, lock: PAKET_CODE[paketId(p)] ? paketId(p) : undefined, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["zeigen", "finden", "lesen"] }))
+  levels: PAKETE.map(p => ({ id: paketId(p), marks: "", label: p, lock: PAKET_CODE[paketId(p)] ? paketId(p) : undefined, icons: () => '<span class="lvbild">' + bildImg(woerterVon(paketId(p))[0]) + '</span>', missions: ["karten", "zeigen", "finden", "lesen"] }))
     .concat([{ id: "buchstaben", marks: "", label: "Buchstaben", icons: () => '<span class="lvbild">' + (FA_BILD.a ? '<img class="tb" src="' + FA_BILD.a + '" alt="">' : SYM.fa) + '</span>', missions: ["erkennen", "anfang", "haende", "legen"] }])
     .concat([{ id: "wdh", marks: "", label: "Wiederholen", icons: () => '<span class="lvbild">' + SYM.kreis + '</span>', missions: ["mix"] }]),
   missions: {
+    karten: { name: "Lernkarten", icon: () => ikon("bild", "wort") },
     zeigen: { name: "Gebärde → Bild", icon: () => ikon("hand", "bild") },
     finden: { name: "Bild → Wort", icon: () => ikon("bild", "wort") },
     lesen: { name: "Wort → Bild", icon: () => ikon("wort", "bild") },
@@ -1317,8 +1339,9 @@ const APP = {
   },
   keepOnReset: ["bstand"],
   onState: paketeStart,
-  missionOff: (l, m) => l === "buchstaben" && ((m === "erkennen" && FA_ALLE.filter(faEingefuehrt).length < 2) || (m === "anfang" && (FA_ALLE.filter(faEingefuehrt).length < 2 || !anfangWoerter(1).length)) || (m === "legen" && !legeWoerter(1).length) || (m === "haende" && !haendeAufgaben().length)),
-  missionOffText: "Mit den eingeführten Buchstaben geht das noch nicht.",
+  sternfrei: ["karten"],
+  missionOff: (l, m) => (PAKETE.some(p => paketId(p) === l) && m !== "karten" && !kartenGesehen(l)) || l === "buchstaben" && ((m === "erkennen" && FA_ALLE.filter(faEingefuehrt).length < 2) || (m === "anfang" && (FA_ALLE.filter(faEingefuehrt).length < 2 || !anfangWoerter(1).length)) || (m === "legen" && !legeWoerter(1).length) || (m === "haende" && !haendeAufgaben().length)),
+  missionOffText: (l, m) => l === "buchstaben" ? "Mit den eingeführten Buchstaben geht das noch nicht." : "Schau zuerst die Lernkarten an.",
   locks: PAKET_LOCKS,
   classExtra: wortUebersicht,
   buildTasks: tasksFor,
