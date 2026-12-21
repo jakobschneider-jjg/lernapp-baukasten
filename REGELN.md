@@ -115,6 +115,11 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     startet das Fenster unter den Antworten und schließt, sobald die Aufgabe gelöst ist (verdeckt sonst den Weiter-Knopf);
     bei neuer Aufgabe oder neuem Bildschirm geht es ebenfalls zu. Videos (z. B. gebaerdenlernen.de) beim Bauen nur lokal
     anhängen, vorher zuschneiden (Person mittig, ca. 390 × 360, ohne Ton: ca. 45 KB je Wort).
+18. **Dateien erzeugen (Download per Blob)** (Spiele-Werkstatt, Test durch Jakob am 21.12.2026): Ein Download per
+    `Blob` und `a.download` funktioniert auf dem iPad auch innerhalb einer **LearningView-Aufgabe** (vorher nur im
+    Kursplugin getestet); die Datei landet in „Dateien“ → „Downloads“. Als Ausweg zusätzlich einen Knopf „Klappt nicht?
+    … öffnen“ (`window.open` mit der Blob-Adresse) anbieten. Kinder können eine so erzeugte HTML-Datei in einem
+    freigeschalteten Thema als **eigene Aufgabe hochladen**, die anderen Kinder spielen sie dort.
 
 ## Sicherheit und Datenschutz
 
@@ -133,7 +138,11 @@ Eingeführt Dez. 2026 (Anlass: heise-Podcast „KI-Update“ zu vibegecodeten Ap
    HTML-Datei für jede Person lesbar. Dienste mit Schlüssel (z. B. ElevenLabs) nur beim Bauen auf dem eigenen Rechner nutzen
    und das Ergebnis einbetten. Der Lehrkraft-Code steht ebenfalls im Quelltext: Er schützt die Bedienung, keine Daten.
 4. **Die App funktioniert ohne jede Schülerinformation.** Gespeichert werden nur Lerndaten (Technik, Regel 7).
-   Keine Eingabefelder für Namen, Freitexte, Fotos oder Tonaufnahmen der Kinder. Namen aus der Klassenansicht nur anzeigen
+   Keine Eingabefelder für Namen, Freitexte, Fotos oder Tonaufnahmen der Kinder.
+   **Ausnahme (Entscheidung Jakob, 21.12.2026): Spiele-Werkstatt.** Das Kind wählt ein selbst gemaltes Bild aus Fotos;
+   es bleibt nur im Arbeitsspeicher (kein Browser-Speicher, nichts an LearningView). Das Gerät verlässt es nur, wenn das
+   Kind sein Spiel bewusst als Datei speichert und in LearningView als Aufgabe für die Klasse hochlädt. Weitere
+   Ausnahmen nur nach ausdrücklicher Entscheidung von Jakob. Namen aus der Klassenansicht nur anzeigen
    (`textContent`), nie speichern oder weitergeben.
 5. **Eigener Browser-Speicher nur als Notlösung** außerhalb von LearningView (dort kann er in der Sandbox fehlschlagen):
    Schlüssel immer `"lernapp-" + APP.id` – alle Apps unter einer Adresse (GitHub Pages, Schul-Webspace) teilen sich
@@ -157,4 +166,5 @@ Eingeführt Dez. 2026 (Anlass: heise-Podcast „KI-Update“ zu vibegecodeten Ap
 * ~~Bleiben Lernstände erhalten, wenn an derselben LearningView-Aufgabe eine neue HTML-Version angehängt wird?~~
   **Geklärt (15.11.2026, Test durch Jakob mit Testschüler):** Ja. `APP.id` nicht ändern und das Zustandsformat
   abwärtskompatibel halten (neue Stufen, Missionen und Felder ergänzen ist unkritisch); nach dem Austausch neu freigeben.
-* Was ermöglicht `DOWNLOADFILE|` in LearningView (z. B. Urkunde als Datei)?
+* Was ermöglicht `DOWNLOADFILE|` in LearningView (z. B. Urkunde als Datei)? Für einfache Dateien reicht der Download
+  per Blob (Technik, Regel 18); `DOWNLOADFILE|` nur prüfen, wenn der Blob-Weg einmal nicht klappt.
