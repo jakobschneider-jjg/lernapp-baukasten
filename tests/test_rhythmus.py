@@ -39,13 +39,16 @@ async def wrong_build(fr):
     await set_build(fr, w)
 
 async def perform(fr, right=True):
-    """Mitspielen: Los antippen, dann im Seiten-Takt die Trommel(n) antippen (PointerEvents zur richtigen Zeit)."""
+    """Mitspielen: ▶ öffnet das Fokus-Fenster; nach der Probe-Runde in der gewerteten Runde die Trommel(n) im Takt antippen.
+    Getippt wird absichtlich 180 ms zu spät (wie ein Kind, das auf das Licht reagiert): Der Versatz-Ausgleich muss das tragen."""
     await unlocked_answers(fr, 15000)
     await fr.click("#spGo")
-    await fr.evaluate("""(right)=>{const t=M.tasks[M.i];t.sp.ev.forEach((e,i)=>{if(!right&&i===0)return;const at=SP.t0+e.t*SP.beat-performance.now()+(right?0:15);
-      setTimeout(()=>{const pad=document.querySelector('.pad[data-pad="'+(t.sp.two?e.s:'F')+'"]');pad.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));},Math.max(0,at));});}""", right)
-    await fr.wait_for_function("SP.running", timeout=5000)
-    await fr.wait_for_function("!SP.running", timeout=25000)
+    await fr.wait_for_selector("#spFocus", timeout=5000)
+    await fr.wait_for_function("SP.phase==='scored' && SP.running", timeout=30000)
+    await fr.evaluate("""(right)=>{const t=M.tasks[M.i];t.sp.ev.forEach((e,i)=>{if(!right&&i===0)return;const at=SP.t0+e.t*SP.beat-performance.now()+180;
+      setTimeout(()=>{const pad=document.querySelector('#spFocus .pad[data-pad="'+(t.sp.two?e.s:'F')+'"]');if(pad)pad.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true}));},Math.max(0,at));});}""", right)
+    await fr.wait_for_function("SP.phase==='done'", timeout=30000)
+    await fr.wait_for_function("!document.getElementById('spFocus')", timeout=10000)
     await fr.page.wait_for_timeout(200)
 
 async def answer_task(fr, right=True):

@@ -31,10 +31,18 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     frei gewählt aus festen Motiven; Wiederholen bleibt möglich, bringt aber nichts Zusätzliches. Rückmeldung über das Können
     („Das kann ich“-Karte) statt zusätzlicher Belohnungsebenen; nicht mehrere Sammel-Systeme nebeneinander (Abzeichen-Regal ausblenden,
     wenn eine Karte es ersetzt). Nach einer Mission startet nichts von selbst.
-13. **Mitspielen im Takt** (Tippen auf eine Bildschirm-Trommel) nur mit großzügiger Toleranz (Rhythmus-App: 45 % des Abstands zum
-    Nachbarschlag, 90–230 ms, höchstens 1 Extra-Schlag), Einzählen sichtbar 1–4, Tempo eher etwas schneller als „ganz langsam“
-    (Rückmeldung Jakob: ca. 57 statt 50 Schläge pro Minute spielt sich besser). Echtes Trommeln/Klatschen kann die App nicht prüfen –
-    deshalb zusätzlich ungeprüfte „Spiel mit!“-Runden anbieten.
+13. **Mitspielen im Takt** (Tippen auf eine Bildschirm-Trommel): nicht jeden Schlag gegen die absolute Zeit prüfen. Kinder reagieren
+    auf das Licht (≈ 200–300 ms später), dazu kommt die Verzögerung des iPads; mit fester Toleranz (früher 90–230 ms je Schlag,
+    alles oder nichts) schaffte es selbst die Lehrkraft nur selten (Rückmeldung Jakob, 21.12.2026). Stattdessen:
+    - **Versatz-Ausgleich:** ein fester Versatz für die ganze Runde (−150 … +350 ms) wird herausgerechnet; der Rhythmus selbst muss stimmen.
+    - **Kästchen für Kästchen prüfen:** richtige Anzahl Schläge je Kästchen (Fenster −20 % … +80 % der Zählzeit), erster Schlag
+      höchstens 22 % einer Zählzeit vom Kästchen-Beginn, bei zwei Flächen die richtige Fläche. Schläge beim Einzählen zählen nicht.
+    - **Vorausschau statt Reaktion:** springender Ball, der genau zum Schlag auf dem Symbol landet; Einzählen 1–4 im Zieltempo
+      (große Zahl, Karte und Trommel pulsieren).
+    - **Probe-Runde** ohne Wertung vor der gewerteten Runde; **Fokus-Fenster:** ▶ öffnet die Aufgabe vergrößert über der App.
+    - **Spur als Rückmeldung:** eigene Schläge als Punkte unter den Kästchen (grün/rot je Kästchen), Ziele als Striche.
+    - Tempo: ca. 57 Schläge/min; mit Klapperschlange (4 Schläge je Zählzeit) langsamer, ca. 46 Schläge/min.
+    Echtes Trommeln/Klatschen kann die App nicht prüfen – deshalb zusätzlich ungeprüfte „Spiel mit!“-Runden anbieten.
 
 14. **Gebärdenvideos für die Frage, nicht für die Lösung** (Körper-Profi/Körper-Werkstatt, Nov. 2026): kurz (5–10 s), ohne
     Antwortmöglichkeiten, Frage ohne Namen des Gegenstands, wenn ein Clip für viele Aufgaben passen soll (z. B. „Wie viele
