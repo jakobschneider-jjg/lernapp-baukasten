@@ -216,70 +216,162 @@ document.addEventListener("click", e => {
   const r = document.querySelector("#bview .rp"); if (r) { SND.get(); rpPlay(r, { countIn: true, loops: 2 }); }
 });
 
-/* ---------- Mitspielen: im Puls-Licht auf der Trommel tippen; die App prüft die Schläge ----------
-   Toleranz je Schlag: 45 % des Abstands zum Nachbarschlag, mindestens 90 ms, höchstens 230 ms.
-   Richtig: alle Schläge getroffen und höchstens 1 Extra-Schlag. Nach der Hilfe: langsamer und mit Schlag-Blitz. */
-const SP = { helped: false, running: false, taps: [], t0: 0, beat: 0, cues: [] };
+/* ---------- Mitspielen (überarbeitet 12/2026): im Fokus-Fenster auf der Trommel tippen ----------
+   Ablauf: ▶ öffnet das Fokus-Fenster. Probe-Runde (Einzählen 1–4, springender Ball, Schlag-Blitz, Ton; wird nicht gewertet),
+   dann die gewertete Runde (Einzählen, Ball; ohne Ton). Danach zeigt die Spur die eigenen Schläge.
+   Prüfung Kästchen für Kästchen mit Versatz-Ausgleich: Der typische Versatz des Kindes (Median, −150 … +350 ms) wird
+   herausgerechnet. Richtig, wenn in jedem Kästchen die richtige Anzahl Schläge liegt (Bär 1, Löwe 2, Klapperschlange 4;
+   Raster entsprechend), der erste Schlag höchstens 22 % einer Zählzeit vom Kästchen-Beginn entfernt ist und bei Fell/Rand die
+   Flächen stimmen. Fenster je Kästchen: −20 % bis +80 % der Zählzeit. Schläge beim Einzählen zählen nicht.
+   Hilfe nach einem Fehler: Vorspielen, danach 25 % langsamer und mit Schlag-Blitz. Mit Klapperschlange langsameres Grundtempo. */
+const SP = { helped: false, running: false, phase: "", probed: false, taps: [], t0: 0, beat: 0, cues: [], tm: [] };
 const SPIEL_ICON = '<svg viewBox="0 0 200 200"><g transform="translate(10 40) scale(.8)">' + PAUKE_SVG + '</g><g transform="translate(120 70) scale(2.6)"><circle r="17" fill="' + RED + '"/>' + HAND_PATH + '</g></svg>';
 function spNotation(t, auto, beat) { const r = playable(t.sp.card, t.sp.ev, beat || t.sp.beat); return auto ? r.replace('<div class="rp lauf"', '<div class="rp lauf spnot" id="spRp" data-auto="1"') : r.replace('<div class="rp lauf"', '<div class="rp lauf spnot" id="spRp"'); }
+function spFocusNotation(t, beat) { return playable(t.sp.card, t.sp.ev, beat).replace('<div class="rp lauf"', '<div class="rp lauf spnot" id="spRpF"').replace('<div class="countin"></div>', '<div class="countin"></div><div class="ball"></div>'); }
 function spPads(two) {
   if (two) return '<div class="pads two"><button class="pad" data-pad="F" aria-label="Fell"><svg viewBox="-20 -20 40 40"><circle r="19" fill="' + RED + '"/>' + HAND_PATH + '</svg><span class="pname">Fell</span></button>'
     + '<button class="pad" data-pad="K" aria-label="Rand"><svg viewBox="-20 -20 40 40"><circle r="19" fill="' + BLUE + '"/>' + STICK_PATH + '</svg><span class="pname">Rand</span></button></div>';
   return '<div class="pads"><button class="pad big" data-pad="F" aria-label="Trommel"><svg viewBox="0 0 200 200">' + PAUKE_SVG + '</svg></button></div>';
 }
+function spAt(ms, fn) { SP.tm.push(setTimeout(fn, ms)); }
+function spClear() { SP.tm.forEach(clearTimeout); SP.tm = []; (SP.cues || []).forEach(clearTimeout); SP.cues = []; }
 function spCue(t, beat, offset) {
   /* Trommel-Fläche leuchtet zu jedem Schlag auf (Hilfe: „hier und jetzt tippen“) */
   t.sp.ev.forEach(e => SP.cues.push(setTimeout(() => { const pad = document.querySelector('.pad[data-pad="' + (t.sp.two ? e.s : "F") + '"]'); if (pad) { pad.classList.add("cue"); setTimeout(() => pad.classList.remove("cue"), 260); } }, offset + e.t * beat)));
 }
-function spRender(ctx) {
-  const t = ctx.task; SP.helped = false; SP.running = false; (SP.cues || []).forEach(clearTimeout); SP.cues = [];
-  ctx.answers.innerHTML = spPads(t.sp.two) + '<div class="sprow"><button class="bigplay" id="spGo" aria-label="Los">' + ICONS.play + '</button>' + CLAP_DRUM + '</div>';
-  ctx.answers.querySelectorAll(".pad").forEach(p => p.addEventListener("pointerdown", ev => {
+/* Springender Ball: hüpft beim Einzählen auf dem ersten Symbol und landet dann genau zum Schlag auf dem nächsten (Vorausschau statt Reaktion) */
+function spBall(root, ev, beat, t0) {
+  const ball = root.querySelector(".ball"); if (!ball) return;
+  const rb = root.getBoundingClientRect();
+  const pos = ev.map(e => { const n = root.querySelector('[data-h="' + e.h + '"]'); const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2 - rb.left, y: r.top - rb.top, t: e.t }; });
+  if (!pos.length) return;
+  const st = [];
+  for (let k = -4; k < 0; k++) st.push({ x: pos[0].x, y: pos[0].y, t: k });
+  pos.forEach(p => st.push(p));
+  const last = pos[pos.length - 1]; st.push({ x: last.x + 80, y: last.y + 40, t: 4.4 });
+  ball.style.display = "block";
+  const step = () => {
+    if (!root.isConnected) return;
+    const now = (performance.now() - t0) / beat;
+    if (now > 4.4) { ball.style.display = "none"; return; }
+    let i = st.findIndex(s => s.t > now); if (i < 0) i = st.length - 1; if (i < 1) i = 1;
+    const a = st[i - 1], b = st[i], span = b.t - a.t, f = now < a.t ? 0 : Math.min(1, (now - a.t) / span);
+    const hop = Math.min(110, 26 + span * 70);
+    const x = a.x + (b.x - a.x) * f, y = a.y + (b.y - a.y) * f - 22 - Math.sin(Math.PI * f) * hop;
+    ball.style.transform = "translate(" + x + "px," + y + "px)" + (f > .92 || f < .06 ? " scale(1.15,.85)" : "");
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+function spPhase(icon, txt) { const p = $("spPhase"); if (p) p.innerHTML = icon + '<span>' + txt + '</span>'; }
+function spFocusClose() { spClear(); const o = $("spFocus"); if (o) o.remove(); SP.phase = ""; SP.running = false; }
+function spWirePads(box) {
+  box.querySelectorAll(".pad").forEach(p => p.addEventListener("pointerdown", ev => {
     ev.preventDefault(); const k = p.dataset.pad; SND.hit(k);
     p.classList.add("hit"); setTimeout(() => p.classList.remove("hit"), 140);
     if (SP.running) SP.taps.push({ t: performance.now() - SP.t0, p: k });
   }));
+}
+/* Eine Runde: Einzählen 1–4 (große Zahl, Karte und Trommel pulsieren), dann 4 Zählzeiten mit Ball */
+function spRound(t, root, beat, o, done) {
+  const t0 = performance.now() + LEAD + 4 * beat;
+  for (let k = 0; k < 4; k++) spAt(LEAD + k * beat, () => {
+    root.classList.add("pulse"); setTimeout(() => root.classList.remove("pulse"), 220);
+    document.querySelectorAll("#spFocus .pad").forEach(p => { p.classList.add("cue"); setTimeout(() => p.classList.remove("cue"), 220); });
+  });
+  if (o.flash) spCue(t, beat, LEAD + 4 * beat);
+  if (o.ball) spBall(root, t.sp.ev, beat, t0);
+  rpPlay(root, { beat, countIn: true, silent: !o.sound, flash: o.flash, light: o.light, done });
+  return t0;
+}
+function spStart(ctx) {
+  const t = ctx.task, beat = Math.round(t.sp.beat * (SP.helped ? 1.25 : 1)); SP.beat = beat;
+  const flash = SP.helped || !!t.sp.flash, light = SP.helped || t.sp.light !== false;
+  const o = document.createElement("div"); o.id = "spFocus"; o.className = "spfocus";
+  o.innerHTML = '<div class="spf-box"><div class="spf-top"><span class="spf-phase" id="spPhase"></span><button class="iconbtn spf-x" id="spX" aria-label="Schließen">' + ICON.back + '</button></div>'
+    + spFocusNotation(t, beat) + spPads(t.sp.two) + '</div>';
+  document.body.appendChild(o); spWirePads(o);
+  $("spX").onclick = () => spFocusClose();
+  const root = $("spRpF");
+  const scored = () => {
+    SP.phase = "scored"; spPhase(ICON.star, "Jetzt du!");
+    SP.taps = []; SP.running = true;
+    SP.t0 = spRound(t, root, beat, { flash, light, ball: light, sound: false }, () => setTimeout(() => spCheck(ctx, root), 300));
+  };
+  if (light && !SP.probed) {
+    SP.probed = true; SP.phase = "probe"; spPhase(ICON.eye, "Probe");
+    spRound(t, root, beat, { flash: true, light: true, ball: true, sound: true }, () => spAt(beat, scored));
+  } else scored();
+}
+function spRender(ctx) {
+  const t = ctx.task; spFocusClose(); SP.helped = false; SP.probed = false;
+  ctx.answers.innerHTML = '<div class="sprow"><button class="bigplay" id="spGo" aria-label="Los">' + ICONS.play + '</button>' + CLAP_DRUM + '</div>';
   if (t.sp.demo) {
-    /* Schau zu: die App spielt einmal vor (mit Schlag-Blitz und Trommel-Hinweis), erst dann geht es los */
+    /* Schau zu: die App spielt einmal vor (mit Schlag-Blitz), erst dann geht es los */
     const root = $("spRp"), beat = t.sp.beat;
     ctx.waitHint(ICON.eye, "", rpDuration(beat) + 200);
-    setTimeout(() => { if (root && root.isConnected) { rpPlay(root, { beat, flash: true }); spCue(t, beat, LEAD); } }, 250);
+    setTimeout(() => { if (root && root.isConnected) rpPlay(root, { beat, flash: true }); }, 250);
   }
-  $("spGo").onclick = () => {
-    if (ctx.busy() || SP.running) return;
-    const root = $("spRp"); if (!root) return;
-    root.querySelectorAll(".ok,.miss").forEach(e => e.classList.remove("ok", "miss"));
-    const beat = Math.round(t.sp.beat * (SP.helped ? 1.25 : 1)); SP.beat = beat; SP.taps = []; SP.running = true;
-    const flash = SP.helped || !!t.sp.flash, light = SP.helped || t.sp.light !== false;
-    ctx.answers.classList.add("running");
-    SP.t0 = performance.now() + LEAD + 4 * beat;
-    if (flash) spCue(t, beat, LEAD + 4 * beat);
-    rpPlay(root, { beat, countIn: true, silent: true, flash, light, done: () => setTimeout(() => spCheck(ctx, root), 300) });
-  };
+  $("spGo").onclick = () => { if (ctx.busy() || SP.phase) return; SND.get(); spStart(ctx); };
+}
+/* Prüfung Kästchen für Kästchen mit Versatz-Ausgleich (siehe Kopfkommentar) */
+function spBoxes(t, taps, beat, off) {
+  const ev = t.sp.ev, sh = taps.map(x => ({ t: x.t - off, p: x.p }));
+  let dev = 0;
+  const boxes = [0, 1, 2, 3].map(i => {
+    const exp = ev.filter(e => Math.floor(e.t + 1e-6) === i);
+    const got = sh.filter(x => x.t >= (i - .2) * beat && x.t < (i + .8) * beat).sort((a, b) => a.t - b.t);
+    let ok = got.length === exp.length && (!exp.length || Math.abs(got[0].t - i * beat) <= .22 * beat);
+    if (ok && t.sp.two) ok = got.every((x, j) => x.p === exp[j].s);
+    if (ok) got.forEach((x, j) => dev += Math.abs(x.t - exp[j].t * beat));
+    got.forEach(x => x.ok = ok);
+    return { ok, exp, got };
+  });
+  return { ok: boxes.every(b => b.ok), boxes, off, sh, score: boxes.filter(b => b.ok).length * 1e7 - dev };
+}
+function spEvaluate(t, taps, beat) {
+  /* Versatz-Ausgleich: der eine feste Versatz (−150 … +350 ms), mit dem die meisten Kästchen stimmen; bei Gleichstand der genaueste.
+     Der Versatz gilt für die ganze Runde: Der Rhythmus selbst muss stimmen. */
+  const valid = taps.filter(x => x.t > -.35 * beat && x.t < 4.3 * beat);
+  let best = spBoxes(t, valid, beat, 0);
+  for (let off = -150; off <= 350; off += 10) { const r = spBoxes(t, valid, beat, off); if (r.score > best.score) best = r; }
+  return best;
+}
+/* Spur: eigene Schläge als Punkte unter der Karte (grün = Kästchen stimmt, rot = Kästchen stimmt nicht), Ziele als Striche */
+function spSpur(root, t, res, beat) {
+  const card = root.querySelector(".tk, table.raster"); if (!card) return;
+  const rr = root.getBoundingClientRect(), rc = card.getBoundingClientRect();
+  let h = '<div class="spur" style="left:' + (rc.left - rr.left) + 'px;width:' + rc.width + 'px">';
+  for (let i = 1; i < 4; i++) h += '<b style="left:' + (i * 25) + '%"></b>';
+  t.sp.ev.forEach(e => h += '<u style="left:' + (e.t * 25) + '%"></u>');
+  res.boxes.forEach(b => b.got.forEach(x => { const l = Math.max(0, Math.min(100, x.t / beat * 25)); h += '<i class="' + (x.ok ? "ok" : "bad") + (x.p === "K" ? " k" : "") + '" style="left:' + l + '%"></i>'; }));
+  const old = root.querySelector(".spur"); if (old) old.remove();
+  root.insertAdjacentHTML("beforeend", h + '</div>');
+}
+function spMark(root, res) {
+  res.boxes.forEach(b => b.exp.forEach(e => root.querySelectorAll('[data-h="' + e.h + '"]').forEach(n => n.classList.add(b.ok ? "ok" : "miss"))));
 }
 function spCheck(ctx, root) {
-  const t = ctx.task, beat = SP.beat, ev = t.sp.ev, used = new Set();
-  SP.running = false; ctx.answers.classList.remove("running");
+  const t = ctx.task, beat = SP.beat;
+  SP.running = false; SP.phase = "done";
   if (!root.isConnected) return;
-  let hitAll = true;
-  ev.forEach((e, i) => {
-    const at = e.t * beat, gp = i ? at - ev[i - 1].t * beat : beat, gn = i < ev.length - 1 ? ev[i + 1].t * beat - at : beat;
-    const tol = Math.max(90, Math.min(230, .45 * Math.min(gp, gn)));
-    let best = -1, bd = 1e9;
-    SP.taps.forEach((x, j) => { if (used.has(j) || (t.sp.two && x.p !== e.s)) return; const d = Math.abs(x.t - at); if (d <= tol && d < bd) { bd = d; best = j; } });
-    const ok = best >= 0; if (ok) used.add(best); else hitAll = false;
-    root.querySelectorAll('[data-h="' + e.h + '"]').forEach(n => n.classList.add(ok ? "ok" : "miss"));
+  const res = spEvaluate(t, SP.taps, beat);
+  spMark(root, res); spSpur(root, t, res, beat);
+  spPhase(res.ok ? ICON.star : ICON.again, res.ok ? "Richtig!" : "Schau genau.");
+  spAt(2600, () => {
+    spFocusClose();
+    const nr = $("spRp");
+    if (nr) { spMark(nr, res); spSpur(nr, t, res, beat); }
+    const row = ctx.answers.querySelector(".sprow") || ctx.answers;
+    if (res.ok) ctx.good(row); else ctx.bad(row);
   });
-  const extra = SP.taps.filter((x, j) => !used.has(j) && x.t > -250).length;
-  const pads = ctx.answers.querySelector(".pads");
-  if (hitAll && extra <= 1) ctx.good(pads); else ctx.bad(pads);
 }
 const spHint = c => { const t = c.task; SP.helped = true; c.setShow(spNotation(t, true, BEAT_SLOW)); c.waitHint(ICON.eye, "", rpDuration(BEAT_SLOW)); };
 /* opt: { pat: Tiermuster, demo: erst vorspielen, flash: Schlag-Blitz + Trommel-Hinweis, light: Puls-Licht (Standard an) } */
 function tSpielen(kind, opt) {
   opt = opt || {}; let card, ev, beat, two = false;
-  if (opt.pat) { card = tierCard(opt.pat); ev = tierEvents(opt.pat); beat = kind === "ge" ? 1150 : 1050; }
-  else if (kind === "start" || kind === "s1") { const p = rndPat(AN[kind], kind === "s1" ? "s" : null); card = tierCard(p); ev = tierEvents(p); beat = 1050; }
+  if (opt.pat) { card = tierCard(opt.pat); ev = tierEvents(opt.pat); beat = opt.pat.includes("s") ? 1300 : kind === "ge" ? 1150 : 1050; }
+  else if (kind === "start" || kind === "s1") { const p = rndPat(AN[kind], kind === "s1" ? "s" : null); card = tierCard(p); ev = tierEvents(p); beat = p.includes("s") ? 1300 : 1050; }
   else if (kind === "s2") { const c = tierToCells(rndPat(AN.s2)); card = gridCard(c); ev = cellEvents(c); beat = 1000; }
   else if (kind === "s3") { const c = rndCells3(); card = gridCard(c); ev = cellEvents(c); beat = 1050; two = true; }
   const t = { prompt: P(SPIEL_ICON, sign("TROMMELN"), "Spiel mit!"), layout: "spielen", sol: { text: "" }, hint: spHint, sp: { card, ev, beat, two, demo: !!opt.demo, flash: !!opt.flash, light: opt.light !== false },
