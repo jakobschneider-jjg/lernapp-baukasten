@@ -116,10 +116,11 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     bei neuer Aufgabe oder neuem Bildschirm geht es ebenfalls zu. Videos (z. B. gebaerdenlernen.de) beim Bauen nur lokal
     anhängen, vorher zuschneiden (Person mittig, ca. 390 × 360, ohne Ton: ca. 45 KB je Wort).
 18. **Ergebnisse der Kinder einsammeln: über den Lernstand, nicht über Downloads** (Spiele-Werkstatt, Dez. 2026):
-    Ein Download per `Blob` und `a.download` klappt in einer LearningView-Aufgabe auf dem Lehrkraft-Gerät (21.12.2026),
-    auf den **Schüler-iPads nicht** (22.12.2026: kein Download-Dialog; `window.open` mit der Blob-Adresse öffnet die
-    Datei, speichert sie aber nicht). Stattdessen gibt das Kind ab (`saveAnswerData`, Test Jakob 22.12.2026: klappt);
-    die Klassenansicht zeigt alle Abgaben, und die Lehrkraft lädt sie bei Bedarf als eine Datei herunter.
+    Ein Download per `Blob` und `a.download` klappt in der LearningView-App auf dem **MacBook** (auch in der
+    Schüleransicht), auf dem **iPad nicht**, auch nicht über ein eigenes Fenster (`window.open` mit der Blob-Adresse
+    öffnet die Datei, sie lässt sich dort aber nicht speichern; Tests Jakob 21./22.12.2026). `DOWNLOADFILE|<URL>` hilft
+    nicht: Der Befehl braucht eine im Netz erreichbare Datei. Stattdessen gibt das Kind ab (`saveAnswerData`, klappt
+    auf dem iPad); die Klassenansicht zeigt alle Abgaben, und die Lehrkraft speichert sie am MacBook als eine Datei.
     Bilder vor dem Speichern verkleinern (max. 1200 px, JPEG; Grenze 1 MiB), Geladenes streng prüfen (Bildadresse nur
     `data:image/jpeg;base64,…`, Auswahlwerte gegen feste Listen), keine Namen in die Sammeldatei.
     Neue Gerätefunktionen immer auf einem **Schüler-iPad** testen, nicht nur auf dem eigenen.
@@ -169,5 +170,5 @@ Eingeführt Dez. 2026 (Anlass: heise-Podcast „KI-Update“ zu vibegecodeten Ap
 * ~~Bleiben Lernstände erhalten, wenn an derselben LearningView-Aufgabe eine neue HTML-Version angehängt wird?~~
   **Geklärt (15.11.2026, Test durch Jakob mit Testschüler):** Ja. `APP.id` nicht ändern und das Zustandsformat
   abwärtskompatibel halten (neue Stufen, Missionen und Felder ergänzen ist unkritisch); nach dem Austausch neu freigeben.
-* Was ermöglicht `DOWNLOADFILE|` in LearningView (z. B. Urkunde als Datei)? Interessant, weil der Download
-  per Blob auf den Schüler-iPads nicht klappt (Technik, Regel 18).
+* ~~Was ermöglicht `DOWNLOADFILE|` in LearningView?~~ **Geklärt (22.12.2026, embed-api.php):** lädt eine Datei von
+  einer erreichbaren Internetadresse herunter; für in der App erzeugte Dateien ungeeignet (Technik, Regel 18).
