@@ -169,5 +169,5 @@ Eingeführt Dez. 2026 (Anlass: heise-Podcast „KI-Update“ zu vibegecodeten Ap
 * ~~Bleiben Lernstände erhalten, wenn an derselben LearningView-Aufgabe eine neue HTML-Version angehängt wird?~~
   **Geklärt (15.11.2026, Test durch Jakob mit Testschüler):** Ja. `APP.id` nicht ändern und das Zustandsformat
   abwärtskompatibel halten (neue Stufen, Missionen und Felder ergänzen ist unkritisch); nach dem Austausch neu freigeben.
-* Was ermöglicht `DOWNLOADFILE|` in LearningView (z. B. Urkunde als Datei)? Für einfache Dateien reicht der Download
-  per Blob (Technik, Regel 18); `DOWNLOADFILE|` nur prüfen, wenn der Blob-Weg einmal nicht klappt.
+* Was ermöglicht `DOWNLOADFILE|` in LearningView (z. B. Urkunde als Datei)? Interessant, weil der Download
+  per Blob auf den Schüler-iPads nicht klappt (Technik, Regel 18).
