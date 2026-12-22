@@ -115,9 +115,10 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     startet das Fenster unter den Antworten und schließt, sobald die Aufgabe gelöst ist (verdeckt sonst den Weiter-Knopf);
     bei neuer Aufgabe oder neuem Bildschirm geht es ebenfalls zu. Videos (z. B. gebaerdenlernen.de) beim Bauen nur lokal
     anhängen, vorher zuschneiden (Person mittig, ca. 390 × 360, ohne Ton: ca. 45 KB je Wort).
-18. **Dateien erzeugen (Download per Blob)** (Spiele-Werkstatt, Test durch Jakob am 21.12.2026): Ein Download per
-    `Blob` und `a.download` funktioniert auf dem iPad auch innerhalb einer **LearningView-Aufgabe** (vorher nur im
-    Kursplugin getestet); die Datei landet in „Dateien“ → „Downloads“. Als Ausweg zusätzlich einen Knopf „Klappt nicht?
+18. **Dateien erzeugen (Download per Blob)** (Spiele-Werkstatt, Dez. 2026): Auf dem **Lehrkraft-iPad** funktioniert ein
+    Download per `Blob` und `a.download` in einer LearningView-Aufgabe (Test 21.12.2026), auf den **Schüler-iPads nicht**
+    (Einsatz 22.12.2026; Ursache offen, vermutlich MDM-Einschränkung oder andere Rechte der Schülerrolle). Downloads also
+    nie als einzigen Weg für Kinder einplanen und immer mit einem Schüler-iPad testen, nicht nur mit dem eigenen. Als Ausweg zusätzlich einen Knopf „Klappt nicht?
     … öffnen“ (`window.open` mit der Blob-Adresse) anbieten. Kinder können eine so erzeugte HTML-Datei in einem
     freigeschalteten Thema als **eigene Aufgabe hochladen**, die anderen Kinder spielen sie dort.
 
