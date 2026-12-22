@@ -115,12 +115,14 @@ Neue Erfahrungen hier ergänzen – mit Datum und Quelle (z. B. „Reflexion Geo
     startet das Fenster unter den Antworten und schließt, sobald die Aufgabe gelöst ist (verdeckt sonst den Weiter-Knopf);
     bei neuer Aufgabe oder neuem Bildschirm geht es ebenfalls zu. Videos (z. B. gebaerdenlernen.de) beim Bauen nur lokal
     anhängen, vorher zuschneiden (Person mittig, ca. 390 × 360, ohne Ton: ca. 45 KB je Wort).
-18. **Dateien erzeugen (Download per Blob)** (Spiele-Werkstatt, Dez. 2026): Auf dem **Lehrkraft-iPad** funktioniert ein
-    Download per `Blob` und `a.download` in einer LearningView-Aufgabe (Test 21.12.2026), auf den **Schüler-iPads nicht**
-    (Einsatz 22.12.2026; Ursache offen, vermutlich MDM-Einschränkung oder andere Rechte der Schülerrolle). Downloads also
-    nie als einzigen Weg für Kinder einplanen und immer mit einem Schüler-iPad testen, nicht nur mit dem eigenen. Als Ausweg zusätzlich einen Knopf „Klappt nicht?
-    … öffnen“ (`window.open` mit der Blob-Adresse) anbieten. Kinder können eine so erzeugte HTML-Datei in einem
-    freigeschalteten Thema als **eigene Aufgabe hochladen**, die anderen Kinder spielen sie dort.
+18. **Ergebnisse der Kinder einsammeln: über den Lernstand, nicht über Downloads** (Spiele-Werkstatt, Dez. 2026):
+    Ein Download per `Blob` und `a.download` klappt in einer LearningView-Aufgabe auf dem Lehrkraft-Gerät (21.12.2026),
+    auf den **Schüler-iPads nicht** (22.12.2026: kein Download-Dialog; `window.open` mit der Blob-Adresse öffnet die
+    Datei, speichert sie aber nicht). Stattdessen gibt das Kind ab (`saveAnswerData`, Test Jakob 22.12.2026: klappt);
+    die Klassenansicht zeigt alle Abgaben, und die Lehrkraft lädt sie bei Bedarf als eine Datei herunter.
+    Bilder vor dem Speichern verkleinern (max. 1200 px, JPEG; Grenze 1 MiB), Geladenes streng prüfen (Bildadresse nur
+    `data:image/jpeg;base64,…`, Auswahlwerte gegen feste Listen), keine Namen in die Sammeldatei.
+    Neue Gerätefunktionen immer auf einem **Schüler-iPad** testen, nicht nur auf dem eigenen.
 
 ## Sicherheit und Datenschutz
 
@@ -140,9 +142,9 @@ Eingeführt Dez. 2026 (Anlass: heise-Podcast „KI-Update“ zu vibegecodeten Ap
    und das Ergebnis einbetten. Der Lehrkraft-Code steht ebenfalls im Quelltext: Er schützt die Bedienung, keine Daten.
 4. **Die App funktioniert ohne jede Schülerinformation.** Gespeichert werden nur Lerndaten (Technik, Regel 7).
    Keine Eingabefelder für Namen, Freitexte, Fotos oder Tonaufnahmen der Kinder.
-   **Ausnahme (Entscheidung Jakob, 21.12.2026): Spiele-Werkstatt.** Das Kind wählt ein selbst gemaltes Bild aus Fotos;
-   es bleibt nur im Arbeitsspeicher (kein Browser-Speicher, nichts an LearningView). Das Gerät verlässt es nur, wenn das
-   Kind sein Spiel bewusst als Datei speichert und in LearningView als Aufgabe für die Klasse hochlädt. Weitere
+   **Ausnahme (Entscheidung Jakob, 21./22.12.2026): Spiele-Werkstatt.** Das Kind wählt ein selbst gemaltes Bild aus
+   Fotos. Es bleibt im Arbeitsspeicher, bis das Kind bewusst „Spiel abgeben“ tippt; dann liegt es verkleinert im
+   Lernstand bei LearningView. Nur gemalte Bilder, keine Fotos von Personen. Weitere
    Ausnahmen nur nach ausdrücklicher Entscheidung von Jakob. Namen aus der Klassenansicht nur anzeigen
    (`textContent`), nie speichern oder weitergeben.
 5. **Eigener Browser-Speicher nur als Notlösung** außerhalb von LearningView (dort kann er in der Sandbox fehlschlagen):
